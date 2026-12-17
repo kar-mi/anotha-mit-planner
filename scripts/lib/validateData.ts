@@ -1,9 +1,9 @@
 import { readdir } from "node:fs/promises";
 import { basename, join } from "node:path";
-import type { z } from "zod";
+import type * as z from "zod/mini";
 import { TimelineIndexSchema, TimelineSchema } from "../../shared/schema.ts";
 
-function formatIssues(file: string, error: z.ZodError): string[] {
+function formatIssues(file: string, error: z.core.$ZodError): string[] {
   return error.issues.map((i) => `${file}: ${i.path.join(".") || "(root)"}: ${i.message}`);
 }
 

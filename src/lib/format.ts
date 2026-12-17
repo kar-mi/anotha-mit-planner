@@ -41,3 +41,23 @@ export function abbrev(name: string): string {
   const words = name.split(/[\s-]+/).filter(Boolean);
   return words.length > 1 ? words.map((w) => w[0]!.toUpperCase()).join("").slice(0, 4) : name.slice(0, 4);
 }
+
+const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ["year", 365 * 24 * 3600],
+  ["month", 30 * 24 * 3600],
+  ["week", 7 * 24 * 3600],
+  ["day", 24 * 3600],
+  ["hour", 3600],
+  ["minute", 60],
+];
+
+/** "3 hours ago", "yesterday", "just now". */
+export function fmtRelative(ms: number, now = Date.now(), locale?: string): string {
+  const sec = (ms - now) / 1000;
+  if (Math.abs(sec) < 45) return "just now";
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  for (const [unit, size] of RELATIVE_UNITS) {
+    if (Math.abs(sec) >= size) return rtf.format(Math.round(sec / size), unit);
+  }
+  return rtf.format(Math.round(sec / 60), "minute");
+}

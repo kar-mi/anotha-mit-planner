@@ -7,7 +7,7 @@
  * as a job list, and stores times in tenths of a second. It uses only web-standard
  * APIs (CompressionStream, btoa), so it runs in the browser and in Bun.
  */
-import { z } from "zod";
+import * as z from "zod/mini";
 import { JobSchema, PARTY_SIZE, PLAN_VERSION, PlanSchema } from "./schema.ts";
 import type { Plan } from "./types.ts";
 
@@ -18,20 +18,20 @@ const MAX_INFLATED_BYTES = 512 * 1024;
 /** Above this many characters some chat apps / browsers truncate links. */
 export const LONG_URL_CHARS = 8000;
 
-const slot = z.number().int().min(0).max(PARTY_SIZE - 1);
+const slot = z.int().check(z.gte(0), z.lte(PARTY_SIZE - 1));
 
 const CompactSchema = z.object({
   v: z.literal(SHARE_FORMAT),
   t: z.string(),
-  n: z.string().optional(),
+  n: z.optional(z.string()),
   /** job per slot */
-  j: z.array(JobSchema).length(PARTY_SIZE),
+  j: z.array(JobSchema).check(z.length(PARTY_SIZE)),
   /** maxHp per slot, 0 = default estimate */
-  h: z.array(z.number().int().min(0)).length(PARTY_SIZE).optional(),
+  h: z.optional(z.array(z.int().check(z.gte(0))).check(z.length(PARTY_SIZE))),
   /** [prepullSec, shieldPotencyToHp] */
   s: z.tuple([z.number(), z.number()]),
   /** [slot, skillId, tenths of a second, targetSlot?] */
-  p: z.array(z.union([z.tuple([slot, z.string(), z.number().int()]), z.tuple([slot, z.string(), z.number().int(), slot])])),
+  p: z.array(z.union([z.tuple([slot, z.string(), z.int()]), z.tuple([slot, z.string(), z.int(), slot])])),
 });
 type Compact = z.infer<typeof CompactSchema>;
 

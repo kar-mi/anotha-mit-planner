@@ -1,8 +1,9 @@
 import "./MyPlansDialog.css";
 import { useMemo, useState } from "react";
-import { Button, Dialog, IconButton, RelativeTime, Stack, Text, useConfirm } from "@primer/react";
+import { Button, Dialog, IconButton, Stack, Text, useConfirm } from "@primer/react";
 import { DownloadIcon, TrashIcon, UploadIcon } from "@primer/octicons-react";
 import { planFileName } from "../../shared/planFile.ts";
+import { fmtRelative } from "../lib/format.ts";
 import { exportPlans } from "../lib/planIO.ts";
 import { scoped } from "../lib/scopedClasses.ts";
 import type { SavedPlan } from "../lib/storage.ts";
@@ -101,7 +102,9 @@ export function MyPlansDialog({ onClose }: Props) {
                   </div>
                   <div className={styles.meta}>
                     {fightName(p.plan.timelineId)} · {p.plan.placements.length} skills · updated{" "}
-                    <RelativeTime date={new Date(p.updatedAt)} />
+                    <time dateTime={new Date(p.updatedAt).toISOString()} title={new Date(p.updatedAt).toLocaleString()}>
+                      {fmtRelative(p.updatedAt)}
+                    </time>
                   </div>
                 </div>
                 <Button size="small" onClick={() => void open(p)}>

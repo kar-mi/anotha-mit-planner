@@ -2,7 +2,7 @@
  * Browser persistence: the "My plans" library and the autosaved working draft.
  * Everything is validated on read; corrupt entries are skipped, never thrown.
  */
-import { z } from "zod";
+import * as z from "zod/mini";
 import { PlanSchema } from "../../shared/schema.ts";
 import type { Plan } from "../../shared/types.ts";
 
@@ -18,7 +18,7 @@ export const PLAN_SOURCES = ["new", "saved", "shared", "file"] as const;
 export type PlanSource = (typeof PLAN_SOURCES)[number];
 
 const SavedPlanSchema = z.object({
-  id: z.string().min(1),
+  id: z.string().check(z.minLength(1)),
   name: z.string(),
   updatedAt: z.number(),
   plan: z.unknown(),
@@ -32,7 +32,7 @@ export interface SavedPlan {
 
 const DraftSchema = z.object({
   plan: PlanSchema,
-  savedId: z.string().nullable(),
+  savedId: z.nullable(z.string()),
   source: z.enum(PLAN_SOURCES),
 });
 export type Draft = z.infer<typeof DraftSchema>;

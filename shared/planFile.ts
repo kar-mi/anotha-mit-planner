@@ -4,7 +4,7 @@
  * Format: { format: "anotha-mit-planner", version: 1, exportedAt, plans: Plan[] }.
  * The importer also accepts a bare Plan object.
  */
-import { z } from "zod";
+import * as z from "zod/mini";
 import { PlanSchema } from "./schema.ts";
 import type { Plan } from "./types.ts";
 
@@ -15,8 +15,8 @@ const MAX_FILE_CHARS = 5 * 1024 * 1024;
 const PlanFileSchema = z.object({
   format: z.literal(PLAN_FILE_FORMAT),
   version: z.literal(PLAN_FILE_VERSION),
-  exportedAt: z.string().optional(),
-  plans: z.array(z.unknown()).min(1).max(1000),
+  exportedAt: z.optional(z.string()),
+  plans: z.array(z.unknown()).check(z.minLength(1), z.maxLength(1000)),
 });
 
 export class PlanFileError extends Error {

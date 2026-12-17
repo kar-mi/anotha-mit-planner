@@ -1,5 +1,7 @@
 .tl-scroller {
   position: relative;
+  /* Own stacking context: keep the bars' z-indexes below portaled dialogs/menus. */
+  isolation: isolate;
   overflow: auto;
   border: var(--borderWidth-thin) solid var(--borderColor-default);
   border-radius: var(--borderRadius-medium);

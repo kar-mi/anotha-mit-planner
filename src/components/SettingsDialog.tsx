@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Dialog, FormControl, Stack, TextInput } from "@primer/react";
+import { Dialog, Stack, TextInput } from "@primer/react";
+import { Field } from "./Field.tsx";
 import { usePlanStore, DEFAULT_SETTINGS } from "../state/planStore.ts";
 
 interface Props {
@@ -36,20 +37,24 @@ export function SettingsDialog({ onClose }: Props) {
       ]}
     >
       <Stack gap="normal">
-        <FormControl>
-          <FormControl.Label>Prepull (seconds)</FormControl.Label>
-          <FormControl.Caption>How long before the pull you can place skills. Lowering it removes skills placed earlier.</FormControl.Caption>
-          <TextInput inputMode="decimal" value={prepull} onChange={(e) => setPrepull(e.target.value)} block />
-          {prepullErr && <FormControl.Validation variant="error">{prepullErr}</FormControl.Validation>}
-        </FormControl>
-        <FormControl>
-          <FormControl.Label>Shield HP per potency</FormControl.Label>
-          <FormControl.Caption>
-            Converts potency shields (Divine Benison, Holos, Bloodwhetting…) to HP. This depends on gear; ~50 is a rough level-100 estimate.
-          </FormControl.Caption>
-          <TextInput inputMode="decimal" value={potency} onChange={(e) => setPotency(e.target.value)} block />
-          {potencyErr && <FormControl.Validation variant="error">{potencyErr}</FormControl.Validation>}
-        </FormControl>
+        <Field
+          label="Prepull (seconds)"
+          caption="How long before the pull you can place skills. Lowering it removes skills placed earlier."
+          error={prepullErr}
+        >
+          {(p) => (
+            <TextInput {...p} inputMode="decimal" value={prepull} onChange={(e) => setPrepull(e.target.value)} block validationStatus={prepullErr ? "error" : undefined} />
+          )}
+        </Field>
+        <Field
+          label="Shield HP per potency"
+          caption="Converts potency shields (Divine Benison, Holos, Bloodwhetting…) to HP. This depends on gear; ~50 is a rough level-100 estimate."
+          error={potencyErr}
+        >
+          {(p) => (
+            <TextInput {...p} inputMode="decimal" value={potency} onChange={(e) => setPotency(e.target.value)} block validationStatus={potencyErr ? "error" : undefined} />
+          )}
+        </Field>
       </Stack>
     </Dialog>
   );

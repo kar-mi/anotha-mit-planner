@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  DndContext, DragOverlay, PointerSensor, KeyboardSensor, useSensor, useSensors,
+  DndContext, DragOverlay, PointerSensor, useSensor, useSensors,
   type DragEndEvent, type DragStartEvent,
 } from "@dnd-kit/core";
 import { Banner, PageLayout, Spinner, Stack, Text } from "@primer/react";
@@ -11,6 +11,7 @@ import { CATALOG } from "../data/jobs/index.ts";
 import { DamageTable } from "./components/DamageTable.tsx";
 import { EventDetails } from "./components/EventDetails.tsx";
 import { Header } from "./components/Header.tsx";
+import { OPEN_SHORTCUTS_EVENT } from "./components/ShortcutsDialog.tsx";
 import { PartyPanel } from "./components/PartyPanel.tsx";
 import { SkillChip, SkillPalette, type PaletteDragData } from "./components/SkillPalette.tsx";
 import { Timeline } from "./components/Timeline/Timeline.tsx";
@@ -24,8 +25,10 @@ type DragData = PaletteDragData | PlacementDragData;
 function useKeyboardShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
       const target = e.target as HTMLElement | null;
-      if (target?.closest("input, textarea, [contenteditable='true']")) return;
+      // Leave keys alone in text fields, menus and dialogs (they have their own arrow/Esc handling).
+      if (target?.closest("input, textarea, select, [contenteditable='true'], [role=menu], [role=listbox], [role=dialog], [role=alertdialog]")) return;
       const s = usePlanStore.getState();
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.key.toLowerCase() === "z") {
@@ -35,6 +38,17 @@ function useKeyboardShortcuts() {
       } else if (mod && e.key.toLowerCase() === "y") {
         e.preventDefault();
         s.redo();
+      } else if (e.key.startsWith("Arrow") && s.selectedPlacementId && !mod) {
+        e.preventDefault();
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          const step = e.shiftKey ? 5 : e.altKey ? 0.1 : 1;
+          s.nudgeSelected(e.key === "ArrowLeft" ? -step : step);
+        } else {
+          s.retargetSelected(e.key === "ArrowDown" ? 1 : -1);
+        }
+      } else if (e.key === "?" && !mod) {
+        e.preventDefault();
+        window.dispatchEvent(new Event(OPEN_SHORTCUTS_EVENT));
       } else if ((e.key === "Delete" || e.key === "Backspace") && s.selectedPlacementId) {
         e.preventDefault();
         s.removePlacement(s.selectedPlacementId);
@@ -79,7 +93,6 @@ export function App() {
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor),
   );
 
   const onDragStart = (e: DragStartEvent) => {
@@ -132,7 +145,14 @@ export function App() {
 
         <PageLayout.Content width="full">
           <Stack gap="normal">
-            {error && <Banner variant="critical" title="Something went wrong" description={error} />}
+            {error && (
+              <Banner
+                variant="critical"
+                title="Something went wrong"
+                description={error}
+                primaryAction={<Banner.PrimaryAction onClick={() => location.reload()}>Reload</Banner.PrimaryAction>}
+              />
+            )}
             {notice && (
               <Banner
                 variant={notice.variant}
@@ -145,10 +165,8 @@ export function App() {
               <Banner
                 variant="info"
                 title="You're viewing a shared plan"
-                description="Edits stay in this browser's draft until you save it to My plans."
-                primaryAction={
-                  <Banner.PrimaryAction onClick={() => usePlanStore.getState().saveToLibrary()}>Save to my plans</Banner.PrimaryAction>
-                }
+                description="Edits stay in this browser's autosaved draft. Use “Save to my plans” in the header to keep a copy."
+                onDismiss={() => usePlanStore.setState({ source: "new" })}
               />
             )}
             {timeline?.events.some((e) => e.placeholder) && (
@@ -158,8 +176,21 @@ export function App() {
                 description="This timeline's damage values are stand-ins, not real fight data. Mitigation timing works, but the HP numbers are only illustrative."
               />
             )}
-            {loading && <Spinner size="small" />}
-            {index && index.categories.length === 0 && <Text>No timelines available yet.</Text>}
+            {loading && !timeline && (
+              <Stack direction="horizontal" align="center" gap="condensed">
+                <Spinner size="small" />
+                <Text className="fgColor-muted">Loading fight…</Text>
+              </Stack>
+            )}
+            {index && index.categories.length === 0 && (
+              <Banner variant="info" title="No fights yet" description="No fight timelines have been published yet." />
+            )}
+            {timeline && plan && plan.placements.length === 0 && (
+              <Text as="p" size="small" className="fgColor-muted">
+                Pick a party member on the left, then drag their skills onto the timeline (or click a skill to place it). Hover
+                a boss ability to see the damage everyone takes; press <kbd>?</kbd> for keyboard shortcuts.
+              </Text>
+            )}
             <Timeline results={results} />
             {timeline && plan && (
               <UnderlinePanels

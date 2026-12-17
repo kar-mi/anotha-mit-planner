@@ -45,7 +45,7 @@ function PlacementBar({ placement, row, plan, pxPerSec, invalid, selected }: Bar
     `${fmtTime(placement.tSec)} ${skillSummary(skill)}`,
     target !== undefined ? `Target: slot ${target + 1}` : "",
     ...invalid,
-    "Drag to move · double-click or Delete to remove",
+    "Drag or ←/→ to move · ↑/↓ to retarget · double-click or Delete to remove",
   ]
     .filter(Boolean)
     .join("\n");
@@ -71,6 +71,7 @@ function PlacementBar({ placement, row, plan, pxPerSec, invalid, selected }: Bar
         selectPlacement(placement.id);
       }}
       onDoubleClick={() => removePlacement(placement.id)}
+      onFocus={() => selectPlacement(placement.id)}
       {...attributes}
       {...listeners}
     >

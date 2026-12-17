@@ -1,0 +1,30 @@
+.ks-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body-size-medium);
+}
+
+.ks-table td {
+  padding: var(--base-size-4) var(--base-size-8);
+  vertical-align: top;
+}
+
+.ks-table tr + tr td {
+  border-top: var(--borderWidth-thin) solid var(--borderColor-muted);
+}
+
+.ks-keys {
+  width: 45%;
+}
+
+.ks-kbd {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 0 var(--base-size-4);
+  font-family: var(--fontStack-monospace);
+  font-size: var(--text-body-size-small);
+  border: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-small);
+  background-color: var(--bgColor-muted);
+  box-shadow: inset 0 -1px 0 var(--borderColor-default);
+}

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Button, Checkbox, FormControl, Label, Stack, Text } from "@primer/react";
+import { Button, Checkbox, Label, Stack, Text } from "@primer/react";
+import { InlineField } from "./Field.tsx";
 import { DownloadIcon } from "@primer/octicons-react";
 import type { HitResult } from "../../shared/mitigation.ts";
 import { KIND_LABEL_VARIANT } from "../lib/colors.ts";
@@ -31,10 +32,9 @@ export function DamageTable({ results }: { results: Map<string, HitResult> }) {
           {rows.length} events{lethal > 0 ? ` · ${lethal} lethal` : ""}. Each row shows the worst-hit target. Click a row to pin it on the timeline.
         </Text>
         <Stack direction="horizontal" align="center" gap="normal">
-          <FormControl layout="horizontal">
+          <InlineField label="Show non-damage events">
             <Checkbox checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
-            <FormControl.Label>Show non-damage events</FormControl.Label>
-          </FormControl>
+          </InlineField>
           <Button
             size="small"
             leadingVisual={DownloadIcon}

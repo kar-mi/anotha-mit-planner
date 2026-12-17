@@ -5,8 +5,10 @@ import "./styles.css";
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BaseStyles, ThemeProvider } from "@primer/react";
+import { BaseStyles } from "@primer/react";
+import { ThemeProvider } from "@primer/react/next";
 import { App } from "./App.tsx";
+import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import { startPersistence } from "./state/persistence.ts";
 
 const root = document.getElementById("root");
@@ -20,7 +22,9 @@ createRoot(root).render(
   <StrictMode>
     <ThemeProvider colorMode="auto">
       <BaseStyles>
-        <App />
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
       </BaseStyles>
     </ThemeProvider>
   </StrictMode>,

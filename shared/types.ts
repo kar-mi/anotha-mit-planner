@@ -1,4 +1,4 @@
-import type { z } from "zod";
+import type * as z from "zod/mini";
 import type {
   EffectSchema, JOBS, PartyMemberSchema, PlacementSchema, PlanSchema, PlanSettingsSchema, ROLES,
   SkillSchema, TimelineEventSchema, TimelineIndexSchema, TimelineSchema,

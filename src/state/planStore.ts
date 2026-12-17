@@ -35,6 +35,8 @@ export function makeDefaultPlan(timelineId: string, previous?: Plan): Plan {
 }
 
 const HISTORY_LIMIT = 100;
+/** Keyboard/click placement lands this long before the pinned hit. */
+export const KEYBOARD_LEAD_SEC = 2;
 export const ZOOM = { min: 2, max: 40, default: 8 };
 
 export interface Notice {
@@ -92,6 +94,12 @@ interface PlanState {
   /** Add or move a placement; rejected (with a notice) if it causes violations. */
   upsertPlacement(p: Placement): Violation[];
   removePlacement(id: string): void;
+  /** Place a skill without dragging: KEYBOARD_LEAD_SEC before the pinned boss ability, else at 0:00. */
+  placeSkillAtCursor(skillId: string, casterSlot: number): void;
+  /** Move the selected placement by dt seconds (rejected with a notice if invalid). */
+  nudgeSelected(dt: number): void;
+  /** Cycle the target of the selected targeted skill to the next/previous party slot. */
+  retargetSelected(dir: 1 | -1): void;
   clearPlacements(): void;
   selectPlacement(id: string | null): void;
   hoverEvent(id: string | null): void;
@@ -382,6 +390,33 @@ export const usePlanStore = create<PlanState>()((set, get) => {
       if (!plan) return;
       commit({ ...plan, placements: plan.placements.filter((p) => p.id !== id) });
       if (selectedPlacementId === id) set({ selectedPlacementId: null });
+    },
+
+    placeSkillAtCursor(skillId, casterSlot) {
+      const { timeline, pinnedEventId, plan } = get();
+      const skill = CATALOG.byId.get(skillId);
+      if (!timeline || !plan || !skill) return;
+      const pinned = timeline.events.find((e) => e.id === pinnedEventId);
+      const tSec = pinned ? Math.max(-plan.settings.prepullSec, Math.round((pinned.tSec - KEYBOARD_LEAD_SEC) * 10) / 10) : 0;
+      get().upsertPlacement({ id: newPlacementId(), slot: casterSlot, skillId, tSec });
+    },
+
+    nudgeSelected(dt) {
+      const { plan, selectedPlacementId } = get();
+      const p = plan?.placements.find((x) => x.id === selectedPlacementId);
+      if (!p) return;
+      get().upsertPlacement({ ...p, tSec: Math.round((p.tSec + dt) * 10) / 10 });
+    },
+
+    retargetSelected(dir) {
+      const { plan, selectedPlacementId } = get();
+      const p = plan?.placements.find((x) => x.id === selectedPlacementId);
+      const skill = p && CATALOG.byId.get(p.skillId);
+      if (!p || !skill || !skill.effects.some((e) => e.target === "target")) return;
+      const current = p.targetSlot ?? p.slot;
+      const next = (current + dir + PARTY_SIZE) % PARTY_SIZE;
+      const { targetSlot: _old, ...rest } = p;
+      get().upsertPlacement(next === p.slot ? rest : { ...rest, targetSlot: next });
     },
 
     clearPlacements() {

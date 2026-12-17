@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ActionList, ActionMenu, Button, Heading, IconButton, Label, Stack, TextInput, useConfirm } from "@primer/react";
 import {
   DownloadIcon, FileIcon, GearIcon, KebabHorizontalIcon, RedoIcon, ShareIcon, TrashIcon, UndoIcon, UploadIcon,
-  ZoomInIcon, ZoomOutIcon, DuplicateIcon, FileDirectoryIcon,
+  ZoomInIcon, ZoomOutIcon, DuplicateIcon, FileDirectoryIcon, QuestionIcon,
 } from "@primer/octicons-react";
 import { exportCurrentPlan } from "../lib/planIO.ts";
 import { hasUnsavedWork } from "../state/persistence.ts";
@@ -11,6 +11,7 @@ import { FightPicker } from "./FightPicker.tsx";
 import { MyPlansDialog } from "./MyPlansDialog.tsx";
 import { SettingsDialog } from "./SettingsDialog.tsx";
 import { ShareDialog } from "./ShareDialog.tsx";
+import { OPEN_SHORTCUTS_EVENT, ShortcutsDialog } from "./ShortcutsDialog.tsx";
 import { useImportPicker } from "./useImportPicker.tsx";
 
 function PlanNameInput() {
@@ -54,7 +55,7 @@ function SaveState() {
   return null;
 }
 
-type DialogName = "settings" | "share" | "plans" | null;
+type DialogName = "settings" | "share" | "plans" | "shortcuts" | null;
 
 export function Header() {
   const canUndo = usePlanStore((s) => s.past.length > 0);
@@ -67,6 +68,12 @@ export function Header() {
   const [dialog, setDialog] = useState<DialogName>(null);
   const confirm = useConfirm();
   const importer = useImportPicker();
+
+  useEffect(() => {
+    const open = () => setDialog((d) => d ?? "shortcuts");
+    window.addEventListener(OPEN_SHORTCUTS_EVENT, open);
+    return () => window.removeEventListener(OPEN_SHORTCUTS_EVENT, open);
+  }, []);
 
   const guard = async (action: string) =>
     !hasUnsavedWork() ||
@@ -92,6 +99,7 @@ export function Header() {
         <IconButton icon={ZoomInIcon} aria-label="Zoom in" onClick={() => setZoom(pxPerSec * 1.25)} />
         <IconButton icon={UndoIcon} aria-label="Undo (Ctrl+Z)" disabled={!canUndo} onClick={undo} />
         <IconButton icon={RedoIcon} aria-label="Redo (Ctrl+Shift+Z)" disabled={!canRedo} onClick={redo} />
+        <IconButton icon={QuestionIcon} aria-label="Keyboard shortcuts (?)" onClick={() => setDialog("shortcuts")} />
         <IconButton icon={GearIcon} aria-label="Plan settings" disabled={!hasPlan} onClick={() => setDialog("settings")} />
         <Button variant="primary" disabled={!hasPlan} onClick={() => saveToLibrary()}>
           {isSaved ? "Save" : "Save to my plans"}
@@ -148,6 +156,7 @@ export function Header() {
       {dialog === "settings" && <SettingsDialog onClose={() => setDialog(null)} />}
       {dialog === "share" && <ShareDialog onClose={() => setDialog(null)} />}
       {dialog === "plans" && <MyPlansDialog onClose={() => setDialog(null)} />}
+      {dialog === "shortcuts" && <ShortcutsDialog onClose={() => setDialog(null)} />}
     </Stack>
   );
 }

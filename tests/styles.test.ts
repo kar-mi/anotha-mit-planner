@@ -25,6 +25,8 @@ describe("styles", () => {
       [["src/components/EventDetails.tsx"], "src/components/EventDetails.css", "ed"],
       [["src/components/DamageTable.tsx"], "src/components/DamageTable.css", "dt"],
       [["src/components/MyPlansDialog.tsx"], "src/components/MyPlansDialog.css", "mp"],
+      [["src/components/Field.tsx"], "src/components/Field.css", "fd"],
+      [["src/components/ShortcutsDialog.tsx"], "src/components/ShortcutsDialog.css", "ks"],
       [["src/components/Timeline/Timeline.tsx", "src/components/Timeline/Lane.tsx"], "src/components/Timeline/Timeline.css", "tl"],
     ];
     const missing: string[] = [];

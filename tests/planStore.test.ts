@@ -50,3 +50,40 @@ describe("planStore", () => {
     expect(store().plan!.placements.map((p) => p.id)).toEqual(["b"]);
   });
 });
+
+describe("keyboard placement", () => {
+  test("placeSkillAtCursor: at 0:00, or 2s before the pinned event", () => {
+    store().placeSkillAtCursor("reprisal", 0);
+    expect(store().plan!.placements.map((p) => p.tSec)).toEqual([0]);
+    store().clearPlacements();
+    usePlanStore.setState({ pinnedEventId: "buster-1" }); // at 30s in the fixture
+    store().placeSkillAtCursor("rampart", 0);
+    expect(store().plan!.placements.map((p) => p.tSec)).toEqual([28]);
+    usePlanStore.setState({ pinnedEventId: null });
+  });
+
+  test("nudgeSelected moves the selection and respects validation", () => {
+    store().upsertPlacement({ id: "a", slot: 0, skillId: "reprisal", tSec: 5 });
+    store().upsertPlacement({ id: "b", slot: 0, skillId: "reprisal", tSec: 70 });
+    store().selectPlacement("a");
+    store().nudgeSelected(0.1);
+    store().nudgeSelected(0.1);
+    expect(store().plan!.placements.find((p) => p.id === "a")!.tSec).toBe(5.2);
+    store().nudgeSelected(20); // would be within b's cooldown
+    expect(store().plan!.placements.find((p) => p.id === "a")!.tSec).toBe(5.2);
+    expect(store().notice?.variant).toBe("critical");
+  });
+
+  test("retargetSelected cycles targeted skills only", () => {
+    store().upsertPlacement({ id: "i", slot: 0, skillId: "intervention", tSec: 5, targetSlot: 1 });
+    store().selectPlacement("i");
+    store().retargetSelected(1);
+    expect(store().plan!.placements[0]!.targetSlot).toBe(2);
+    store().retargetSelected(-1);
+    store().retargetSelected(-1);
+    expect(store().plan!.placements[0]!.targetSlot).toBeUndefined(); // back on the caster
+    store().upsertPlacement({ id: "r", slot: 0, skillId: "reprisal", tSec: 5 });
+    store().retargetSelected(1);
+    expect(store().plan!.placements.find((p) => p.id === "r")!.targetSlot).toBeUndefined();
+  });
+});
