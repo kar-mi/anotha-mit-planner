@@ -19,7 +19,7 @@ export function effectSummary(e: Effect): string {
     case "mit":
       return `−${fmtPct(e.pct)} ${e.damageType === "all" ? "dmg" : e.damageType} (${TARGET_LABEL[e.target]}, ${e.durationSec}s)`;
     case "shield":
-      return `Shield ${e.potency !== undefined ? `${e.potency}p` : `${fmtPct(e.hpPct ?? 0)} ${e.hpOf === "caster" ? "of caster HP" : "HP"}`} (${TARGET_LABEL[e.target]}, ${e.durationSec}s)`;
+      return `Shield ${e.potency !== undefined ? `${e.potency}p` : `${fmtPct(e.hpPct ?? 0)} ${e.hpOf === "caster" ? "of caster HP" : "HP"}`}${e.stacks ? ` ×${e.stacks + 1}` : ""} (${TARGET_LABEL[e.target]}, ${e.durationSec}s)`;
     case "maxhp":
       return `+${fmtPct(e.pct)} max HP (${TARGET_LABEL[e.target]}, ${e.durationSec}s)`;
     case "invuln":
@@ -28,7 +28,7 @@ export function effectSummary(e: Effect): string {
 }
 
 export function skillSummary(s: Skill): string {
-  const recast = `${s.cooldownSec}s recast${s.charges ? `, ${s.charges} charges` : ""}`;
+  const recast = s.gcd ? `GCD (${s.cooldownSec}s)` : `${s.cooldownSec}s recast${s.charges ? `, ${s.charges} charges` : ""}`;
   return [`${s.name}: ${s.effects.map(effectSummary).join(" + ")}`, recast, s.note].filter(Boolean).join(". ");
 }
 

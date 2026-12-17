@@ -4,4 +4,4 @@ dist/
 .env
 .env.*
 .DS_Store
-*.md
+*.md!docs/*.md

@@ -22,7 +22,8 @@ describe("csv", () => {
     expect(lines[0]).toStartWith("time_sec,ability,kind");
     const first = lines[1]!.split(",");
     expect(first.slice(0, 7)).toEqual(["10", "Raidwide", "raidwide", "magical", "false", "1", "PLD"]);
-    expect(lines[1]).toContain(",120000,10.00,Rep 10%,108000,");
+    // PLD: Tank Mastery (always on) + Rep = 1 - 0.8 × 0.9 = 28%.
+    expect(lines[1]).toContain(",120000,28.00,Tank Mastery 20%; Rep 10%,86400,");
     expect(lines.at(-1)).toStartWith("30,Buster,tankbuster,physical,false,1,PLD,300000");
   });
 });

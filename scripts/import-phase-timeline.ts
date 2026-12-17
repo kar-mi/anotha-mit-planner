@@ -13,7 +13,7 @@
 import { relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { TimelineIndexSchema, TimelineSchema } from "../shared/schema.ts";
-import type { TimelineEvent } from "../shared/types.ts";
+import type { Timeline, TimelineEvent } from "../shared/types.ts";
 import { convertPhaseTimeline, type PhaseOutput } from "./lib/phaseImport.ts";
 
 const { values, positionals } = parseArgs({
@@ -48,12 +48,14 @@ const outPath = resolve(dataDir, `${id}.json`);
 
 let previous: TimelineEvent[] = [];
 let previousNotes: string[] | undefined;
+let previousDefaults: Timeline["defaults"];
 const existing = Bun.file(outPath);
 if (await existing.exists()) {
   const parsed = TimelineSchema.safeParse(await existing.json());
   if (parsed.success) {
     previous = parsed.data.events;
     previousNotes = parsed.data.notes;
+    previousDefaults = parsed.data.defaults;
   }
   else console.warn(`warning: existing ${relative(process.cwd(), outPath)} is invalid; annotations not preserved`);
 }
@@ -71,6 +73,7 @@ const timeline = convertPhaseTimeline(
   previous,
 );
 if (previousNotes) timeline.notes = previousNotes;
+if (previousDefaults) timeline.defaults = previousDefaults;
 const placeholders = timeline.events.filter((e) => e.placeholder).length;
 if (placeholders > 0 && !timeline.notes?.some((n) => n.startsWith("TODO: damage"))) {
   timeline.notes = [

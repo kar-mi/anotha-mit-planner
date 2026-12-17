@@ -22,7 +22,10 @@ export interface InitOptions {
 }
 
 export const DEFAULT_PARTY: Job[] = ["PLD", "WAR", "WHM", "SCH", "MNK", "DRG", "BRD", "BLM"];
-export const DEFAULT_SETTINGS = { prepullSec: 10, shieldPotencyToHp: 50 };
+/** Potency→HP conversions are omitted: the fight's (or global) default applies until the user overrides them. */
+export const DEFAULT_SETTINGS: PlanSettings = { prepullSec: 10 };
+/** Plans saved before per-fight defaults stored this value as the (then) default; treat it as "unset". */
+const LEGACY_DEFAULT_POTENCY = 50;
 
 export function makeDefaultPlan(timelineId: string, previous?: Plan): Plan {
   return {
@@ -116,8 +119,16 @@ export const usePlanStore = create<PlanState>()((set, get) => {
     set({ notice: { variant: "critical", title, lines } });
   };
 
-  /** Drop placements for skills that don't exist (any more) or the slot's job can't use. */
-  const sanitize = (plan: Plan): { plan: Plan; dropped: number } => {
+  /**
+   * Drop placements for skills that don't exist (any more) or the slot's job can't use,
+   * and the legacy potency default (so the fight's default applies instead).
+   */
+  const sanitize = (input: Plan): { plan: Plan; dropped: number } => {
+    let plan = input;
+    if (plan.settings.shieldPotencyToHp === LEGACY_DEFAULT_POTENCY) {
+      const { shieldPotencyToHp: _legacy, ...settings } = plan.settings;
+      plan = { ...plan, settings };
+    }
     const jobOf = new Map(plan.party.map((m) => [m.slot, m.job]));
     const placements = plan.placements.filter((p) => {
       const skill = CATALOG.byId.get(p.skillId);
@@ -363,7 +374,10 @@ export const usePlanStore = create<PlanState>()((set, get) => {
     setSettings(patch) {
       const { plan } = get();
       if (!plan) return;
-      const settings = { ...plan.settings, ...patch };
+      // An undefined value clears an override (back to the fight default).
+      const settings = Object.fromEntries(
+        Object.entries({ ...plan.settings, ...patch }).filter(([, v]) => v !== undefined),
+      ) as PlanSettings;
       const kept = plan.placements.filter((p) => p.tSec >= -settings.prepullSec);
       const dropped = plan.placements.length - kept.length;
       commit({ ...plan, settings, placements: kept });

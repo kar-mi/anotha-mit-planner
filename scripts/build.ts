@@ -5,6 +5,7 @@
  *   index.html + hashed JS/CSS chunks   bundled from src/index.html
  *   404.html                            copy of index.html (deep-link safety net)
  *   data/timelines/*.json               copied from data/timelines
+ *   data/icons/*.png                    skill icons, copied from data/icons
  *   .nojekyll                           stop Pages from running Jekyll
  *
  * Asset URLs are emitted relative, so the bundle works from any sub-path
@@ -36,6 +37,7 @@ await cp(`${root}/data/timelines`, `${outdir}/data/timelines`, {
   recursive: true,
   filter: (src) => !src.endsWith(".md"),
 });
+await cp(`${root}/data/icons`, `${outdir}/data/icons`, { recursive: true });
 await Bun.write(`${outdir}/404.html`, Bun.file(`${outdir}/index.html`));
 await Bun.write(`${outdir}/.nojekyll`, "");
 

@@ -13,6 +13,12 @@ Static fight timelines. Each `<id>.json` is validated against `TimelineSchema` i
   "durationSec": 189,                // enrage / end of the timeline
   "source": { "logs": 30, "encounterId": 1085, "generatedFrom": "...", "generatedAt": "2026-12-16" },
   "phases": [{ "name": "P2", "startSec": 190 }],   // optional
+  "defaults": {                      // optional gear assumptions for this fight (e.g. ilvl sync)
+    "source": "ilvl sync 795; 7.5x BiS via xivgear.app",
+    "maxHp": { "tank": 325000, "healer": 205000 },   // per role; missing roles use shared/jobs.ts
+    "shieldPotencyToHp": 80,         // healer potency shields -> HP
+    "tankPotencyToHp": 50            // tank potency shields -> HP
+  },
   "notes": ["TODO: ..."],            // optional maintainer notes
   "events": [                        // sorted by tSec, unique ids
     {

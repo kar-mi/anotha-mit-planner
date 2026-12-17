@@ -1,5 +1,5 @@
 import { ActionList, ActionMenu, Heading, Stack, Text, TextInput } from "@primer/react";
-import { DEFAULT_MAX_HP } from "../../shared/jobs.ts";
+import { resolveGear } from "../../shared/jobs.ts";
 import { JOBS } from "../../shared/schema.ts";
 import type { PartyMember, Role } from "../../shared/types.ts";
 import { JOB_INFO } from "../../data/jobs/index.ts";
@@ -16,7 +16,9 @@ const ROLE_NAME: Record<Role, string> = { tank: "Tanks", healer: "Healers", mele
 
 function MemberRow({ member, selected }: { member: PartyMember; selected: boolean }) {
   const { selectSlot, setJob, setMaxHp } = usePlanStore.getState();
+  const defaults = usePlanStore((s) => s.timeline?.defaults);
   const info = JOB_INFO[member.job];
+  const estimate = resolveGear(undefined, defaults).maxHp[info.role];
 
   return (
     <li
@@ -49,7 +51,7 @@ function MemberRow({ member, selected }: { member: PartyMember; selected: boolea
         size="small"
         inputMode="numeric"
         aria-label={`Slot ${member.slot + 1} max HP`}
-        placeholder={`~${fmtNum(DEFAULT_MAX_HP[info.role])}`}
+        placeholder={`~${fmtNum(estimate)}`}
         value={member.maxHp?.toString() ?? ""}
         onClick={(e) => e.stopPropagation()}
         onChange={(e) => {

@@ -11,6 +11,9 @@
     "typecheck": "tsc --noEmit",
     "validate": "bun scripts/validate.ts",
     "import-timeline": "bun scripts/import-phase-timeline.ts",
+    "fetch-actions": "bun scripts/fetch-actions.ts",
+    "audit": "bun scripts/audit-skills.ts",
+    "fetch-icons": "bun scripts/fetch-icons.ts",
     "import-damage": "bun scripts/import-damage.ts"
   },
   "dependencies": {

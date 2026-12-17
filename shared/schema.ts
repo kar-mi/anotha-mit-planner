@@ -51,6 +51,29 @@ export const TimelineEventSchema = z.object({
   placeholder: z.optional(z.literal(true)),
 });
 
+/** Role -> max HP. Used by timeline defaults; a missing role falls back to the global estimate. */
+const RoleHpSchema = z.object({
+  tank: z.optional(z.int().check(z.positive())),
+  healer: z.optional(z.int().check(z.positive())),
+  melee: z.optional(z.int().check(z.positive())),
+  ranged: z.optional(z.int().check(z.positive())),
+  caster: z.optional(z.int().check(z.positive())),
+});
+
+/**
+ * Per-fight gear assumptions (e.g. an ultimate's item-level sync). Each value
+ * falls back to the global defaults in shared/jobs.ts.
+ */
+export const TimelineDefaultsSchema = z.object({
+  /** Where the numbers came from (BiS set, sync), for maintainers. */
+  source: z.optional(z.string()),
+  maxHp: z.optional(RoleHpSchema),
+  /** HP per point of shield potency cast by a healer (or any non-tank). */
+  shieldPotencyToHp: z.optional(z.number().check(z.positive())),
+  /** HP per point of shield potency cast by a tank (Bloodwhetting, Guardian…). */
+  tankPotencyToHp: z.optional(z.number().check(z.positive())),
+});
+
 export const PhaseSchema = z.object({ name: z.string().check(z.minLength(1)), startSec: z.number().check(z.nonnegative()) });
 
 export const TimelineSchema = z
@@ -70,6 +93,7 @@ export const TimelineSchema = z
       }),
     ),
     phases: z.optional(z.array(PhaseSchema)),
+    defaults: z.optional(TimelineDefaultsSchema),
     /** Free-form maintainer notes (e.g. outstanding TODOs for this timeline). */
     notes: z.optional(z.array(z.string())),
     events: z.array(TimelineEventSchema),
@@ -112,13 +136,27 @@ export const TimelineIndexSchema = z.object({
 const pct = z.number().check(z.gt(0), z.lte(1));
 const effectTarget = z.enum(["self", "party", "target"]);
 
+/**
+ * Fields shared by every effect kind.
+ * - stackGroup: effects in the same group don't stack on one target. Without it,
+ *   the group is the effect itself (two Reprisals don't stack). Mits keep the
+ *   strongest; shields keep the most recent cast.
+ * - requiresCasterActive: the effect only applies if, when it's cast, the caster
+ *   has one of these skills active on themselves (Intervention's Rampart bonus).
+ */
+const effectCommon = {
+  durationSec: z.number().check(z.positive()),
+  stackGroup: z.optional(slug),
+  requiresCasterActive: z.optional(z.array(slug).check(z.minLength(1))),
+};
+
 export const EffectSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("mit"),
     pct,
     damageType: z.enum(["all", "physical", "magical"]),
     target: effectTarget,
-    durationSec: z.number().check(z.positive()),
+    ...effectCommon,
   }),
   z
     .object({
@@ -129,20 +167,25 @@ export const EffectSchema = z.discriminatedUnion("kind", [
       hpOf: z.optional(z.enum(["target", "caster"])),
       /** Shield size in heal potency; converted with plan.settings.shieldPotencyToHp. */
       potency: z.optional(z.number().check(z.positive())),
+      /**
+       * Haima-style stacks: when the shield is fully absorbed, a stack is used and
+       * the shield is restored to full, up to this many extra times.
+       */
+      stacks: z.optional(z.int().check(z.gte(1))),
       target: effectTarget,
-      durationSec: z.number().check(z.positive()),
+      ...effectCommon,
     })
     .check(z.refine((e) => (e.hpPct === undefined) !== (e.potency === undefined), "shield needs exactly one of hpPct / potency")),
   z.object({
     kind: z.literal("maxhp"),
     pct,
-    target: z.enum(["self", "party"]),
-    durationSec: z.number().check(z.positive()),
+    target: effectTarget,
+    ...effectCommon,
   }),
   z.object({
     kind: z.literal("invuln"),
     target: z.literal("self"),
-    durationSec: z.number().check(z.positive()),
+    ...effectCommon,
   }),
 ]);
 
@@ -150,7 +193,12 @@ export const SkillSchema = z.object({
   id: slug,
   job: z.optional(JobSchema), // omitted for role actions shared by several jobs
   name: z.string().check(z.minLength(1)),
-  icon: z.optional(z.string()),
+  /** Game Action row id (XIVAPI `Action` sheet), used by scripts/audit-skills.ts and fetch-icons.ts. */
+  actionId: z.optional(z.int().check(z.positive())),
+  /** Icon file name under static/icons/ (see scripts/fetch-icons.ts). */
+  icon: z.optional(z.string().check(z.regex(/^[a-z0-9-]+\.png$/, "must be a <slug>.png file name"))),
+  /** A GCD spell (Adloquium, Eukrasian Prognosis…); cooldownSec is its recast. */
+  gcd: z.optional(z.literal(true)),
   cooldownSec: z.number().check(z.positive()),
   charges: z.optional(z.int().check(z.gte(2))),
   minLevel: z.int().check(z.gte(1), z.lte(100)),
@@ -185,8 +233,10 @@ export const PartyMemberSchema = z.object({
 
 export const PlanSettingsSchema = z.object({
   prepullSec: z.number().check(z.gte(0), z.lte(30)),
-  /** HP per point of shield potency (depends on gear; user-tunable estimate). */
-  shieldPotencyToHp: z.number().check(z.positive()),
+  /** Override: HP per point of shield potency cast by a healer or DPS. Omitted = the fight's default. */
+  shieldPotencyToHp: z.optional(z.number().check(z.positive())),
+  /** Override: HP per point of shield potency cast by a tank. Omitted = the fight's default. */
+  tankPotencyToHp: z.optional(z.number().check(z.positive())),
 });
 
 export const PlanSchema = z
