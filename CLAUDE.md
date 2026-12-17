@@ -9,12 +9,14 @@ FFXIV raid mitigation planner. A fully static React + GitHub Primer SPA, built w
 - `bun run preview`: serve `dist/` under `/anotha-mit-planner/`, as Pages does (http://localhost:4173/anotha-mit-planner/)
 - `bun test`: unit tests (`tests/`, bun:test)
 - `bun run typecheck`: `tsc --noEmit`
+- `bun run validate`: check `data/timelines` and `data/jobs` against the schemas. It warns about placeholder damage.
+- `bun run import-timeline <phase.json> --id ... --name ... --boss ... --category ...`: convert raid_analyzer output (see `data/timelines/README.md`)
 
 ## Layout
 - `src/`: React SPA. `index.html` is the Bun HTML entrypoint, and `main.tsx` mounts Primer `ThemeProvider` + `BaseStyles`.
-- `shared/`: pure TypeScript domain logic (types, schemas, mitigation engine). It has no DOM access.
+- `shared/`: pure TypeScript domain logic. It has no DOM access. `schema.ts` holds the zod schemas, the source of truth for timeline, skill and plan shapes; `types.ts` infers the types from them.
 - `data/timelines/`: static fight timeline JSON, generated offline by the external FFLogs scripts and committed. Copied to `dist/data/timelines/` at build time.
-- `data/jobs/`: job skill definitions (bundled).
+- `data/jobs/`: job skill tables for 7.x, level 100 (bundled). See `data/jobs/README.md` for what is and isn't modelled.
 - `scripts/`: dev, build and preview tooling.
 
 ## Rules
@@ -22,3 +24,6 @@ FFXIV raid mitigation planner. A fully static React + GitHub Primer SPA, built w
 - Use relative asset URLs only (`assetUrl()` in `src/lib/basePath.ts`), because the site is served from `/<repo>/`.
 - Routing is hash-based (`#...`). Do not add path routes.
 - Use Primer components and `--*` design tokens from `@primer/primitives`. Do not hard-code colors.
+
+## Known TODOs
+- `data/timelines/dancing-mad-p1.json` uses **placeholder damage** (`placeholder: true` on every event). It needs real kind, targets, damage type and unmitigated damage. See `data/timelines/README.md`.

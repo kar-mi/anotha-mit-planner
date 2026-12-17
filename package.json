@@ -8,7 +8,9 @@
     "build": "bun scripts/build.ts",
     "preview": "bun scripts/preview.ts",
     "test": "bun test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "validate": "bun scripts/validate.ts",
+    "import-timeline": "bun scripts/import-phase-timeline.ts"
   },
   "dependencies": {
     "@primer/octicons-react": "^19.43.1",
@@ -16,7 +18,8 @@
     "@primer/react": "^38.49.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-is": "^19.3.1"
+    "react-is": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",

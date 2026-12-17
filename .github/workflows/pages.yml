@@ -24,6 +24,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun test
+      - run: bun run validate
       - run: bun run build
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

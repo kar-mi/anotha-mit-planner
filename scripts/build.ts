@@ -32,7 +32,10 @@ if (!result.success) {
   process.exit(1);
 }
 
-await cp(`${root}/data/timelines`, `${outdir}/data/timelines`, { recursive: true });
+await cp(`${root}/data/timelines`, `${outdir}/data/timelines`, {
+  recursive: true,
+  filter: (src) => !src.endsWith(".md"),
+});
 await Bun.write(`${outdir}/404.html`, Bun.file(`${outdir}/index.html`));
 await Bun.write(`${outdir}/.nojekyll`, "");
 
