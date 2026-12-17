@@ -8,11 +8,11 @@
   "source": {
     "logs": 30,
     "encounterId": 1085,
-    "generatedFrom": "raid_analyzer phaseTimeline (Dancing Mad P1)",
+    "generatedFrom": "FFLogs top clears, cast events (Dancing Mad P1)",
     "generatedAt": "2026-12-16"
   },
   "notes": [
-    "TODO: damage data is placeholder. Events with placeholder: true need real kind, targets, damageType and unmitigatedDamage (median FFLogs unmitigatedAmount); remove the flag once updated."
+    "Damage: median FFLogs unmitigatedAmount per hit over 100 top clears (Dancing Mad P1, 2026-12-17)."
   ],
   "events": [
     {
@@ -20,78 +20,61 @@
       "tSec": 16.2,
       "name": "Revolting Ruin III",
       "abilityId": 50179,
-      "kind": "raidwide",
-      "targets": "party",
+      "kind": "tankbuster",
+      "targets": "mt",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 980229
     },
     {
       "id": "revolting-ruin-iii-2",
       "tSec": 19.3,
       "name": "Revolting Ruin III",
       "abilityId": 50401,
-      "kind": "raidwide",
-      "targets": "party",
+      "kind": "tankbuster",
+      "targets": "mt",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 985559
     },
     {
       "id": "enhanced-thrill-of-war-ii-1",
       "tSec": 25.5,
       "name": "Enhanced Thrill Of War II",
       "abilityId": 50173,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "graven-image-1",
       "tSec": 30,
       "name": "Graven Image",
       "abilityId": 48370,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "pulse-wave-1",
       "tSec": 35.8,
       "name": "Pulse Wave",
       "abilityId": 47785,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "blizzard-iii-blowout-1",
       "tSec": 38.1,
       "name": "Blizzard III Blowout",
       "abilityId": 47768,
-      "kind": "raidwide",
-      "targets": "party",
-      "note": "variants: 47768, 47774, 47771",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none",
+      "note": "variants: 47768, 47774, 47771"
     },
     {
       "id": "mystery-magic-1",
       "tSec": 38.1,
       "name": "Mystery Magic",
       "abilityId": 47764,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "flagrant-fire-iii-1",
@@ -102,87 +85,71 @@
       "targets": "party",
       "note": "variants: 47779, 47778",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 199214
     },
     {
       "id": "wave-cannon-1",
       "tSec": 43.2,
       "name": "Wave Cannon",
       "abilityId": 47784,
-      "kind": "raidwide",
+      "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 294824
     },
     {
       "id": "double-trouble-trap-1",
       "tSec": 45.3,
       "name": "Double-Trouble Trap",
       "abilityId": 47782,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "explosion-1",
       "tSec": 46.8,
       "name": "Explosion",
       "abilityId": 47786,
-      "kind": "raidwide",
+      "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 291716
     },
     {
       "id": "double-trouble-trap-2",
       "tSec": 50.4,
       "name": "Double-Trouble Trap",
       "abilityId": 47783,
-      "kind": "raidwide",
+      "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 157588
     },
     {
       "id": "thrumming-thunder-iii-1",
       "tSec": 54.2,
       "name": "Thrumming Thunder III",
       "abilityId": 47777,
-      "kind": "raidwide",
-      "targets": "party",
-      "note": "variants: 47775, 47777, 47776",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none",
+      "note": "variants: 47775, 47777, 47776"
     },
     {
       "id": "mystery-magic-2",
       "tSec": 54.4,
       "name": "Mystery Magic",
       "abilityId": 47764,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "blizzard-iii-blowout-2",
       "tSec": 54.4,
       "name": "Blizzard III Blowout",
       "abilityId": 47768,
-      "kind": "raidwide",
-      "targets": "party",
-      "note": "variants: 47768, 47774, 47771",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none",
+      "note": "variants: 47768, 47774, 47771"
     },
     {
       "id": "light-of-judgment-1",
@@ -192,53 +159,43 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 278415
     },
     {
       "id": "hyperdrive-1",
       "tSec": 68.7,
       "name": "Hyperdrive",
       "abilityId": 49739,
-      "kind": "raidwide",
-      "targets": "party",
+      "kind": "tankbuster",
+      "targets": "ot",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 559322,
+      "hits": 3
     },
     {
       "id": "enhanced-thrill-of-war-ii-2",
       "tSec": 76.6,
       "name": "Enhanced Thrill Of War II",
       "abilityId": 50173,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "graven-image-2",
       "tSec": 81,
       "name": "Graven Image",
       "abilityId": 48370,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "blizzard-iii-blowout-3",
       "tSec": 88.1,
       "name": "Blizzard III Blowout",
       "abilityId": 47765,
-      "kind": "raidwide",
-      "targets": "party",
-      "note": "variants: 47768, 47765, 47774, 47771",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none",
+      "note": "variants: 47768, 47765, 47774, 47771"
     },
     {
       "id": "gravitas-1",
@@ -248,63 +205,54 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 50516,
+      "hits": 4
     },
     {
       "id": "vitrophyre-1",
       "tSec": 92.3,
       "name": "Vitrophyre",
       "abilityId": 47792,
-      "kind": "raidwide",
+      "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 19991
     },
     {
       "id": "revolting-ruin-iii-3",
       "tSec": 98.2,
       "name": "Revolting Ruin III",
       "abilityId": 50179,
-      "kind": "raidwide",
-      "targets": "party",
+      "kind": "tankbuster",
+      "targets": "ot",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 987242
     },
     {
       "id": "revolting-ruin-iii-4",
       "tSec": 101.3,
       "name": "Revolting Ruin III",
       "abilityId": 50401,
-      "kind": "raidwide",
-      "targets": "party",
+      "kind": "tankbuster",
+      "targets": "ot",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 976121
     },
     {
       "id": "intemperate-will-1",
       "tSec": 102,
       "name": "Intemperate Will",
       "abilityId": 47794,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "gravitational-wave-1",
       "tSec": 102.2,
       "name": "Gravitational Wave",
       "abilityId": 47793,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "gravitas-2",
@@ -314,41 +262,36 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 50610,
+      "hits": 4
     },
     {
       "id": "vitrophyre-2",
       "tSec": 110.8,
       "name": "Vitrophyre",
       "abilityId": 47792,
-      "kind": "raidwide",
+      "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 19829
     },
     {
       "id": "gravitational-wave-2",
       "tSec": 115.4,
       "name": "Gravitational Wave",
       "abilityId": 47793,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "double-trouble-trap-3",
       "tSec": 119.1,
       "name": "Double-Trouble Trap",
       "abilityId": 47783,
-      "kind": "raidwide",
+      "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 159410
     },
     {
       "id": "gravity-iii-1",
@@ -358,8 +301,8 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 58812,
+      "hits": 4
     },
     {
       "id": "light-of-judgment-2",
@@ -369,163 +312,129 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 273914
     },
     {
       "id": "hyperdrive-2",
       "tSec": 138.5,
       "name": "Hyperdrive",
       "abilityId": 49739,
-      "kind": "raidwide",
-      "targets": "party",
+      "kind": "tankbuster",
+      "targets": "mt",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 555342,
+      "hits": 3
     },
     {
       "id": "tele-trouncing-1",
       "tSec": 152.5,
       "name": "Tele-Trouncing",
       "abilityId": 47801,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "tele-trouncing-2",
       "tSec": 160.4,
       "name": "Tele-Trouncing",
       "abilityId": 47802,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "tele-trouncing-3",
       "tSec": 163.4,
       "name": "Tele-Trouncing",
       "abilityId": 47802,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "graven-image-3",
       "tSec": 164.6,
       "name": "Graven Image",
       "abilityId": 48370,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "double-trouble-trap-4",
       "tSec": 168.8,
       "name": "Double-Trouble Trap",
       "abilityId": 47783,
-      "kind": "raidwide",
+      "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 159245
     },
     {
       "id": "unknown-50516-1",
       "tSec": 169.8,
       "name": "Unknown 50516",
       "abilityId": 50516,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "indulgent-will-1",
       "tSec": 174.4,
       "name": "Indulgent Will",
       "abilityId": 47797,
-      "kind": "raidwide",
+      "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 197969
     },
     {
       "id": "idyllic-will-1",
       "tSec": 174.4,
       "name": "Idyllic Will",
       "abilityId": 47798,
-      "kind": "raidwide",
+      "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 195802
     },
     {
       "id": "unknown-50517-1",
       "tSec": 178.8,
       "name": "Unknown 50517",
       "abilityId": 50517,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "enhanced-thrill-of-war-ii-3",
       "tSec": 180.8,
       "name": "Enhanced Thrill Of War II",
       "abilityId": 50173,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "thrumming-thunder-iii-2",
       "tSec": 187.3,
       "name": "Thrumming Thunder III",
       "abilityId": 47775,
-      "kind": "raidwide",
-      "targets": "party",
-      "note": "variants: 47775, 47777, 47776",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none",
+      "note": "variants: 47775, 47777, 47776"
     },
     {
       "id": "mystery-magic-3",
       "tSec": 187.3,
       "name": "Mystery Magic",
       "abilityId": 47764,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "indolent-will-1",
       "tSec": 187.6,
       "name": "Indolent Will",
       "abilityId": 47796,
-      "kind": "raidwide",
-      "targets": "party",
-      "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "kind": "info",
+      "targets": "none"
     },
     {
       "id": "flagrant-fire-iii-2",
@@ -536,8 +445,7 @@
       "targets": "party",
       "note": "variants: 47778, 47779",
       "damageType": "magical",
-      "unmitigatedDamage": 100000,
-      "placeholder": true
+      "unmitigatedDamage": 195604
     }
   ]
 }

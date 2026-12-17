@@ -10,7 +10,8 @@
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "validate": "bun scripts/validate.ts",
-    "import-timeline": "bun scripts/import-phase-timeline.ts"
+    "import-timeline": "bun scripts/import-phase-timeline.ts",
+    "import-damage": "bun scripts/import-damage.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

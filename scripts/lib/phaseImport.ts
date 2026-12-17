@@ -1,6 +1,6 @@
 import type { Timeline, TimelineEvent } from "../../shared/types.ts";
 
-/** One aggregated cast row from raid_analyzer `phaseTimeline.ts` output. */
+/** One cast, aggregated over FFLogs top clears: median time from phase start and how many logs had it. */
 export interface PhaseCast {
   tRel: number;
   min: number;
@@ -41,7 +41,7 @@ export const slugify = (s: string) =>
 const ANNOTATED_FIELDS = ["kind", "targets", "damageType", "unmitigatedDamage", "hits", "note", "placeholder"] as const;
 
 /**
- * Convert analyzer output to a Timeline. Every new event is kind "info" /
+ * Convert an FFLogs cast summary to a Timeline. Every new event is kind "info" /
  * targets "none" for hand annotation; annotations from `previous` events with
  * the same id are carried over, while times and ability ids are refreshed.
  */
@@ -110,7 +110,7 @@ export function convertPhaseTimeline(src: PhaseOutput, opts: ImportOptions, prev
     source: {
       logs: src.logs,
       encounterId: src.encounter.encounterId,
-      generatedFrom: `raid_analyzer phaseTimeline (${src.encounter.name} P${src.phase})`,
+      generatedFrom: `FFLogs top clears, cast events (${src.encounter.name} P${src.phase})`,
       generatedAt: opts.generatedAt,
     },
     events,
