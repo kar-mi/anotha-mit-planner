@@ -32,29 +32,5 @@ Static fight timelines. Each `<id>.json` is validated against `TimelineSchema` i
 }
 ```
 
-## Importing from raid_analyzer
-`phaseTimeline.ts` output (`out/<slug>-p<N>.json`) converts with:
-
-```sh
-bun run import-timeline <path/to/out/dancing-mad-p1.json> \
-  --id dancing-mad-p1 --name "Dancing Mad (P1)" --boss Kefka \
-  --category dawntrail-ultimate --category-name "Dawntrail Ultimate"
-```
-
-How the import works:
-- Casts seen in fewer than half the logs are dropped (`--min-presence`).
-- Same-named casts within 1.5 s are merged into one event (`--merge-window`), and their variant ids go into `note`.
-- The analyzer only provides times and names, so every new event starts as `kind: "info"`, `targets: "none"`. Fill in `kind`, `damageType`, `targets`, `unmitigatedDamage` and `hits` by hand.
-- Re-running the import keeps those annotations for any event whose `id` is unchanged.
-
-## ⚠ Placeholder damage (needs updating)
-`--placeholder-damage <n>` fills every event that has no damage data with stand-in values: `kind: "raidwide"`, `targets: "party"`, `damageType: "magical"`, `unmitigatedDamage: <n>`, and **`placeholder: true`**. The importer also adds a `TODO` entry to the timeline's `notes`.
-
-These values exist only so the damage calculation and UI can be built. **They are not real fight data.** `bun run validate` warns about every timeline that still has placeholders, and the app labels those hits as placeholders.
-
-To fix an event:
-1. Set its real `kind`, `targets`, `damageType` and `unmitigatedDamage`. Get the damage from the median FFLogs `unmitigatedAmount`, either by extending raid_analyzer `phaseTimeline.ts` or reading logs by hand.
-2. Delete `"placeholder": true`. Re-imports keep these edits.
-3. Once no placeholders are left, remove the `TODO` note.
-
-Currently using placeholders: `dancing-mad-p1.json` (all 47 events, 100,000 magical each).
+## Data source
+How timelines are built from FFLogs, how to update them, and placeholder damage: see [docs/timeline-data.md](../../docs/timeline-data.md).

@@ -1,11 +1,11 @@
 /**
- * Convert a raid_analyzer `phaseTimeline.ts` output (out/<slug>-p<N>.json) into
+ * Convert an FFLogs cast summary (enemy casts aggregated over the top clears) into
  * this app's static Timeline format and register it in data/timelines/index.json.
  *
  *   bun run import-timeline <phase.json> --id dancing-mad-p1 --name "Dancing Mad (P1)" \
  *     --boss Kefka --category dawntrail-ultimate --category-name "Dawntrail Ultimate"
  *
- * The analyzer output has cast times and names only, so new events come out as
+ * The cast summary has times and names only, so new events come out as
  * kind "info" / targets "none". Annotate kind, damageType, targets,
  * unmitigatedDamage, hits and note by hand; re-running keeps those annotations
  * for events whose id is unchanged.
