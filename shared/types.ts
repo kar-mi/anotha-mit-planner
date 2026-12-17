@@ -1,7 +1,7 @@
 import type * as z from "zod/mini";
 import type {
   EffectSchema, JOBS, PartyMemberSchema, PlacementSchema, PlanSchema, PlanSettingsSchema, ROLES,
-  SkillSchema, TimelineEventSchema, TimelineIndexSchema, TimelineSchema,
+  SkillSchema, TimelineDefaultsSchema, TimelineEventSchema, TimelineIndexSchema, TimelineSchema,
 } from "./schema.ts";
 
 export type Job = (typeof JOBS)[number];
@@ -10,6 +10,7 @@ export type Role = (typeof ROLES)[number];
 export type Timeline = z.infer<typeof TimelineSchema>;
 export type TimelineEvent = z.infer<typeof TimelineEventSchema>;
 export type TimelineIndex = z.infer<typeof TimelineIndexSchema>;
+export type TimelineDefaults = z.infer<typeof TimelineDefaultsSchema>;
 export type EventKind = TimelineEvent["kind"];
 export type DamageType = NonNullable<TimelineEvent["damageType"]>;
 

@@ -70,6 +70,12 @@ export function EventDetails({ results }: { results: Map<string, HitResult> }) {
                     <td>{t.invuln ? "invuln" : fmtPct(t.mitPct, 1)}</td>
                     <td className={`${styles.left} ${styles.sources}`}>
                       {t.mitigations.map((m) => `${m.skillName} ${fmtPct(m.pct)}`).join(", ") || "none"}
+                      {t.suppressed.length > 0 && (
+                        <span className={styles.suppressed}>
+                          {" "}
+                          (doesn't stack: {t.suppressed.map((m) => `${m.skillName} under ${m.byName}`).join(", ")})
+                        </span>
+                      )}
                     </td>
                     <td title={t.shields.map((s) => `${s.skillName}: ${fmtNum(s.absorbed)} of ${fmtNum(s.available)}`).join("\n")}>
                       {t.shieldAbsorbed ? fmtNum(t.shieldAbsorbed) : "–"}

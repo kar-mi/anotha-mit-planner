@@ -1,0 +1,574 @@
+{
+  "fetchedAt": "2026-12-17",
+  "gameVersion": "a6763f1ad063eb10",
+  "actions": {
+    "30": {
+      "name": "Hallowed Ground",
+      "level": 50,
+      "recastSec": 420,
+      "charges": 1,
+      "icon": "ui/icon/002000/002502_hr1.tex",
+      "description": "Renders you impervious to most attacks.\nDuration: 10s"
+    },
+    "40": {
+      "name": "Thrill of Battle",
+      "level": 30,
+      "recastSec": 90,
+      "charges": 1,
+      "icon": "ui/icon/000000/000263_hr1.tex",
+      "description": "Increases maximum HP by 20% and restores the amount increased.\nAdditional Effect: Increases HP recovery via healing actions on self by 20%\nDuration: 10s"
+    },
+    "43": {
+      "name": "Holmgang",
+      "level": 42,
+      "recastSec": 240,
+      "charges": 1,
+      "icon": "ui/icon/000000/000266_hr1.tex",
+      "description": "Brace yourself for an enemy onslaught, preventing most attacks from reducing your HP to less than 1.\nDuration: 10s\nWhen a target is selected, halts their movement with chains."
+    },
+    "157": {
+      "name": "Manaward",
+      "level": 30,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/000000/000463_hr1.tex",
+      "description": "Creates a barrier that nullifies damage totaling up to 30% of maximum HP.\nDuration: 20s"
+    },
+    "185": {
+      "name": "Adloquium",
+      "level": 30,
+      "recastSec": 2.5,
+      "charges": 1,
+      "icon": "ui/icon/002000/002801_hr1.tex",
+      "description": "Restores target's HP.\nCure Potency: 300\nAdditional Effect: Grants Galvanize to target, nullifying damage equaling 180% of the amount of HP restored. When critical HP is restored, also grants Catalyze, nullifying damage equaling 180% the amount of HP restored.\nDuration: 30s\nEffect cannot be stacked with certain sage barrier effects."
+    },
+    "188": {
+      "name": "Sacred Soil",
+      "level": 50,
+      "recastSec": 30,
+      "charges": 1,
+      "icon": "ui/icon/002000/002804_hr1.tex",
+      "description": "Creates a designated area in which party members will only suffer 90% of all damage inflicted.\nDuration: 15s\nAdditional Effect: Regen\nCure Potency: 100\nAdditional Effect: Increases Faerie Gauge by 10\nAetherflow Gauge Cost: 1"
+    },
+    "2241": {
+      "name": "Shade Shift",
+      "level": 2,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/000000/000607_hr1.tex",
+      "description": "Create shadows that nullify damage up to 20% of maximum HP.\nDuration: 20s"
+    },
+    "2887": {
+      "name": "Dismantle",
+      "level": 62,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/003000/003011_hr1.tex",
+      "description": "Lowers target's damage dealt by 10%.\nDuration: 10s"
+    },
+    "3540": {
+      "name": "Divine Veil",
+      "level": 56,
+      "recastSec": 90,
+      "charges": 1,
+      "icon": "ui/icon/002000/002508_hr1.tex",
+      "description": "Creates a barrier around self and all party members near you that absorbs damage equivalent to 10% of your maximum HP.\nDuration: 30s\nAdditional Effect: Restores target's HP\nCure Potency: 400"
+    },
+    "3585": {
+      "name": "Deployment Tactics",
+      "level": 56,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/002000/002808_hr1.tex",
+      "description": "Extends Galvanize effect cast on self or target party member to other nearby party members.\nDuration: Time remaining on original effect\nNo effect when target is not under the effect of Galvanize."
+    },
+    "3595": {
+      "name": "Aspected Benefic",
+      "level": 34,
+      "recastSec": 2.5,
+      "charges": 1,
+      "icon": "ui/icon/003000/003127_hr1.tex",
+      "description": "Restores target's HP.\nCure Potency: 250\nAdditional Effect: Regen\nCure Potency: 250\nDuration: 15s"
+    },
+    "3613": {
+      "name": "Collective Unconscious",
+      "level": 58,
+      "recastSec": 60,
+      "charges": 1,
+      "icon": "ui/icon/003000/003140_hr1.tex",
+      "description": "Creates a celestial ring 8 yalms around the caster.\nDuration: 18s\nAdditional Effect: Reduces damage taken by 10% for self and any party members within 30 yalms and applies Wheel of Fortune to self and any party members within 8 yalms\nDuration: 10s\nWheel of Fortune Effect: Regen\nCure Potency: 100\nDuration: 15s\nWheel of Fortune will be applied continuously to self and all party members standing within the celestial ring.\nCollective Unconscious effect ends upon using another action or moving (including facing a different direction).\nCancels auto-attack upon execution."
+    },
+    "3634": {
+      "name": "Dark Mind",
+      "level": 45,
+      "recastSec": 60,
+      "charges": 1,
+      "icon": "ui/icon/003000/003076_hr1.tex",
+      "description": "Reduces physical damage taken by 10% and magic damage taken by 20%.\nDuration: 10s"
+    },
+    "3638": {
+      "name": "Living Dead",
+      "level": 50,
+      "recastSec": 300,
+      "charges": 1,
+      "icon": "ui/icon/003000/003077_hr1.tex",
+      "description": "Grants the effect of Living Dead.\nWhen HP is reduced to 0 while under the effect of Living Dead, instead of becoming KO'd, your status will change to Walking Dead.\nLiving Dead Duration: 10s\nAdditional Effect: Restores HP with each weaponskill successfully delivered or spell cast\nCure Potency: 1500\nWhile under the effect of Walking Dead, most attacks will not lower your HP below 1. If, before the Walking Dead timer runs out, an amount of HP totaling your maximum HP is restored, the effect will change to Undead Rebirth. If this amount is not restored, you will be KO'd.\nWalking Dead Duration: 10s\nWhile under the effect of Undead Rebirth, most attacks will not lower your HP below 1.\nUndead Rebirth Duration: Time remaining on Walking Dead"
+    },
+    "7382": {
+      "name": "Intervention",
+      "level": 62,
+      "recastSec": 10,
+      "charges": 1,
+      "icon": "ui/icon/002000/002512_hr1.tex",
+      "description": "Reduces target party member's damage taken by 10%.\nDuration: 8s\nAdditional Effect: Increases damage reduction by an additional 10% if Rampart or Guardian are active\nAdditional Effect: Grants Knight's Resolve to target\nKnight's Resolve Effect: Reduces damage taken by 10%\nDuration: 4s\nAdditional Effect: Grants Knight's Benediction to target\nKnight's Benediction Effect: Gradually restores HP\nCure Potency: 250\nDuration: 12s\nOath Gauge Cost: 50"
+    },
+    "7385": {
+      "name": "Passage of Arms",
+      "level": 70,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/002000/002515_hr1.tex",
+      "description": "Increases block rate to 100% and creates a designated area in a cone behind you in which party members will only suffer 85% of all damage inflicted.\nDuration: 18s\nEffect ends upon using another action or moving (including facing a different direction).\nCancels auto-attack upon execution."
+    },
+    "7388": {
+      "name": "Shake It Off",
+      "level": 68,
+      "recastSec": 90,
+      "charges": 1,
+      "icon": "ui/icon/002000/002563_hr1.tex",
+      "description": "Creates a barrier around self and all nearby party members that absorbs damage totaling 15% of maximum HP.\nDispels Thrill of Battle, Damnation, and Bloodwhetting, increasing damage absorbed by 2% for each effect removed. \nDuration: 30s\nAdditional Effect: Gradually restores HP\nCure Potency: 100\nDuration: 15s\nAdditional Effect: Restores target's HP\nCure Potency: 300"
+    },
+    "7393": {
+      "name": "The Blackest Night",
+      "level": 70,
+      "recastSec": 15,
+      "charges": 1,
+      "icon": "ui/icon/003000/003081_hr1.tex",
+      "description": "Creates a barrier around self or target party member that absorbs damage totaling 25% of target's maximum HP.\nDuration: 7s\nGrants Dark Arts when barrier is completely absorbed.\nDark Arts Effect: Consume Dark Arts instead of MP to execute Edge of Shadow or Flood of Shadow"
+    },
+    "7394": {
+      "name": "Riddle of Earth",
+      "level": 64,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/002000/002537_hr1.tex",
+      "description": "Reduces damage taken by 20%.\nDuration: 10s\nAdditional Effect: Grants Earth's Resolve upon taking damage\nEarth's Resolve Effect: Gradually restores HP\nCure Potency: 100\nDuration: 15s\nAdditional Effect: Grants Earth's Rumination\nDuration: 30s"
+    },
+    "7405": {
+      "name": "Troubadour",
+      "level": 62,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/002000/002612_hr1.tex",
+      "description": "Reduces damage taken by self and nearby party members by 15%.\nDuration: 15s\nEffect cannot be stacked with machinist's Tactician or dancer's Shield Samba."
+    },
+    "7432": {
+      "name": "Divine Benison",
+      "level": 66,
+      "recastSec": 30,
+      "charges": 2,
+      "icon": "ui/icon/002000/002638_hr1.tex",
+      "description": "Creates a barrier around self or target party member that absorbs damage equivalent to a heal of 500 potency.\nDuration: 15s\nMaximum Charges: 2"
+    },
+    "7433": {
+      "name": "Plenary Indulgence",
+      "level": 70,
+      "recastSec": 60,
+      "charges": 1,
+      "icon": "ui/icon/002000/002639_hr1.tex",
+      "description": "Grants Confession to self and nearby party members, reducing damage taken by 10%.\nDuration: 10s\nParty members under the effect of Confession will receive additional healing upon receiving HP recovery via Medica, Medica III, Cure III, or Afflatus Rapture.\nCure Potency: 200"
+    },
+    "7531": {
+      "name": "Rampart",
+      "level": 8,
+      "recastSec": 90,
+      "charges": 1,
+      "icon": "ui/icon/000000/000801_hr1.tex",
+      "description": "Reduces damage taken by 20%.\nAdditional Effect: Increases HP recovery via healing actions on self by 15%\nDuration: 20s"
+    },
+    "7535": {
+      "name": "Reprisal",
+      "level": 22,
+      "recastSec": 60,
+      "charges": 1,
+      "icon": "ui/icon/000000/000806_hr1.tex",
+      "description": "Reduces damage dealt by nearby enemies by 10%.\nDuration: 15s"
+    },
+    "7549": {
+      "name": "Feint",
+      "level": 22,
+      "recastSec": 90,
+      "charges": 1,
+      "icon": "ui/icon/000000/000828_hr1.tex",
+      "description": "Lowers target's physical damage dealt by 10% and magic damage dealt by 5%.\nDuration: 15s"
+    },
+    "7560": {
+      "name": "Addle",
+      "level": 8,
+      "recastSec": 90,
+      "charges": 1,
+      "icon": "ui/icon/000000/000861_hr1.tex",
+      "description": "Lowers target's physical damage dealt by 5% and magic damage dealt by 10%.\nDuration: 15s"
+    },
+    "16012": {
+      "name": "Shield Samba",
+      "level": 56,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/003000/003469_hr1.tex",
+      "description": "Reduces damage taken by self and nearby party members by 15%.\nDuration: 15s\nEffect cannot be stacked with bard's Troubadour or machinist's Tactician."
+    },
+    "16140": {
+      "name": "Camouflage",
+      "level": 6,
+      "recastSec": 90,
+      "charges": 1,
+      "icon": "ui/icon/003000/003404_hr1.tex",
+      "description": "Increases parry rate by 50% while reducing damage taken by 10%.\nDuration: 20s"
+    },
+    "16152": {
+      "name": "Superbolide",
+      "level": 50,
+      "recastSec": 360,
+      "charges": 1,
+      "icon": "ui/icon/003000/003416_hr1.tex",
+      "description": "Reduces HP by 50% of maximum and renders you impervious to most attacks.\nDuration: 10s"
+    },
+    "16160": {
+      "name": "Heart of Light",
+      "level": 64,
+      "recastSec": 90,
+      "charges": 1,
+      "icon": "ui/icon/003000/003424_hr1.tex",
+      "description": "Reduces physical damage taken by 5% and magic damage taken by 10% for self and nearby party members.\nDuration: 15s"
+    },
+    "16464": {
+      "name": "Nascent Flash",
+      "level": 76,
+      "recastSec": 25,
+      "charges": 1,
+      "icon": "ui/icon/002000/002567_hr1.tex",
+      "description": "Grants Nascent Flash to self and Nascent Glint to target party member.\nNascent Flash Effect: Restores HP with each weaponskill successfully delivered\nCure Potency: 400\nNascent Glint Effect: Restores HP equaling 100% of that recovered by Nascent Flash while also reducing damage taken by 10%\nDuration: 8s\nAdditional Effect: Grants Stem the Flow to target, reducing damage taken by 10%\nDuration: 4s\nAdditional Effect: Grants Stem the Tide to target, nullifying damage equivalent to a heal of 400 potency\nDuration: 20s\nShares a recast timer with Bloodwhetting."
+    },
+    "16471": {
+      "name": "Dark Missionary",
+      "level": 66,
+      "recastSec": 90,
+      "charges": 1,
+      "icon": "ui/icon/003000/003087_hr1.tex",
+      "description": "Reduces physical damage taken by 5% and magic damage taken by 10% for self and nearby party members.\nDuration: 15s"
+    },
+    "16536": {
+      "name": "Temperance",
+      "level": 80,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/002000/002645_hr1.tex",
+      "description": "Increases healing magic potency by 20%, while reducing damage taken by self and all party members within a radius of 50 yalms by 10%.\nDuration: 20s\nAdditional Effect: Grants Divine Grace\nDuration: 30s"
+    },
+    "16538": {
+      "name": "Fey Illumination",
+      "level": 40,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/002000/002853_hr1.tex",
+      "description": "Orders faerie to execute Fey Illumination. If Seraph is summoned, orders her to execute Seraphic Illumination.\nFey Illumination/Seraphic Illumination Effect: Increases healing magic potency of all nearby party members by 10%, while reducing magic damage taken by all nearby party members by 5%\nDuration: 20s\nEffect cannot be stacked with Seraphic Illumination."
+    },
+    "16546": {
+      "name": "Consolation",
+      "level": 80,
+      "recastSec": 30,
+      "charges": 2,
+      "icon": "ui/icon/002000/002851_hr1.tex",
+      "description": "Orders Seraph to execute Consolation.\nConsolation Effect: Restores the HP of all nearby party members\nCure Potency: 250\nAdditional Effect: Erects a magicked barrier which nullifies damage equaling the amount of HP restored\nDuration: 30s\nMaximum Charges: 2"
+    },
+    "16556": {
+      "name": "Celestial Intersection",
+      "level": 74,
+      "recastSec": 30,
+      "charges": 2,
+      "icon": "ui/icon/003000/003556_hr1.tex",
+      "description": "Restores own or target party member's HP.\nCure Potency: 200\nAdditional Sect Effect: Erects a magicked barrier which nullifies damage equaling 200% of the amount of HP restored\nDuration: 30s\nMaximum Charges: 2"
+    },
+    "16889": {
+      "name": "Tactician",
+      "level": 56,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/003000/003040_hr1.tex",
+      "description": "Reduces damage taken by self and nearby party members by 15%.\nDuration: 15s\nEffect cannot be stacked with bard's Troubadour or dancer's Shield Samba."
+    },
+    "24291": {
+      "name": "Eukrasian Diagnosis",
+      "level": 30,
+      "recastSec": 1.5,
+      "charges": 1,
+      "icon": "ui/icon/003000/003659_hr1.tex",
+      "description": "Restores target's HP.\nCure Potency: 300\nAdditional Effect: Erects a magicked barrier which nullifies damage equaling 180％ of the amount of HP restored. When critical HP is restored, also grants Differential Diagnosis, nullifying damage equaling 180% the amount of HP restored.\nDuration: 30s\nEffect cannot be stacked with Eukrasian Prognosis or scholar's Galvanize.\nCan only be executed while under the effect of Eukrasia.\n\n※This action cannot be assigned to a hotbar.\n※Diagnosis changes to Eukrasian Diagnosis when requirements for execution are met."
+    },
+    "24298": {
+      "name": "Kerachole",
+      "level": 50,
+      "recastSec": 30,
+      "charges": 1,
+      "icon": "ui/icon/003000/003666_hr1.tex",
+      "description": "Reduces damage taken by self and nearby party members by 10%.\nDuration: 15s\nEffect cannot be stacked with Taurochole.\nAdditional Effect: Regen\nCure Potency: 100\nDuration: 15s\nAdditional Effect: Restores 7% of maximum MP\nAddersgall Cost: 1"
+    },
+    "24303": {
+      "name": "Taurochole",
+      "level": 62,
+      "recastSec": 45,
+      "charges": 1,
+      "icon": "ui/icon/003000/003671_hr1.tex",
+      "description": "Restores own or target party member's HP.\nCure Potency: 700\nAdditional Effect: Reduces target's damage taken by 10%\nDuration: 15s\nEffect cannot be stacked with Kerachole.\nAdditional Effect: Restores 7% of maximum MP\nAddersgall Cost: 1"
+    },
+    "24305": {
+      "name": "Haima",
+      "level": 70,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/003000/003673_hr1.tex",
+      "description": "Erects a magicked barrier around self or target party member that absorbs damage equivalent to a heal of 300 potency.\nAdditional Effect: Grants 5 stacks of Haimatinon\nDuration: 15s\nWhen the barrier is completely absorbed, a stack of Haimatinon is consumed and a new barrier is applied.\nWhen the effect duration expires, a healing effect is then applied.\nCure Potency: 150 per remaining stack of Haimatinon"
+    },
+    "24310": {
+      "name": "Holos",
+      "level": 76,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/003000/003678_hr1.tex",
+      "description": "Restores own HP and the HP of all nearby party members.\nCure Potency: 300\nAdditional Effect: Erects a magicked barrier which nullifies damage equaling the amount of HP restored\nDuration: 30s\nAdditional Effect: Reduces damage taken by self and nearby party members by 10%\nDuration: 20s"
+    },
+    "24311": {
+      "name": "Panhaima",
+      "level": 80,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/003000/003679_hr1.tex",
+      "description": "Erects a magicked barrier around self and all party members near you that absorbs damage equivalent to a heal of 200 potency.\nAdditional Effect: Grants 5 stacks of Panhaimatinon\nDuration: 15s\nWhen the barrier is completely absorbed, a stack of Panhaimatinon is consumed and a new barrier is applied.\nWhen the effect duration expires, a healing effect is then applied.\nCure Potency: 100 per remaining stack of Panhaimatinon"
+    },
+    "24404": {
+      "name": "Arcane Crest",
+      "level": 40,
+      "recastSec": 30,
+      "charges": 1,
+      "icon": "ui/icon/003000/003632_hr1.tex",
+      "description": "Grants Crest of Time Borrowed to self, creating a barrier that nullifies damage totaling up to 10% of maximum HP.\nDuration: 5s\nGrants Crest of Time Returned to self and nearby party members within a radius of 15 yalms when barrier is completely absorbed.\nCrest of Time Returned Effect: Gradually restores HP\nCure Potency: 50\nDuration: 15s"
+    },
+    "25746": {
+      "name": "Holy Sheltron",
+      "level": 82,
+      "recastSec": 5,
+      "charges": 1,
+      "icon": "ui/icon/002000/002950_hr1.tex",
+      "description": "Reduces damage taken by 15%.\nDuration: 8s\nAdditional Effect: Grants Knight's Resolve\nKnight's Resolve Effect: Reduces damage taken by 15%\nDuration: 4s\nAdditional Effect: Grants Knight's Benediction\nKnight's Benediction Effect: Gradually restores HP\nCure Potency: 250\nDuration: 12s\nOath Gauge Cost: 50"
+    },
+    "25751": {
+      "name": "Bloodwhetting",
+      "level": 82,
+      "recastSec": 25,
+      "charges": 1,
+      "icon": "ui/icon/002000/002569_hr1.tex",
+      "description": "Reduces damage taken by 10%.\nDuration: 8s\nAdditional Effect: Restores HP with each weaponskill successfully delivered\nCure Potency: 400\nAdditional Effect: Grants Stem the Flow\nStem the Flow Effect: Reduces damage taken by 10%\nDuration: 4s\nAdditional Effect: Grants Stem the Tide\nStem the Tide Effect: Creates a barrier around self that absorbs damage equivalent to a heal of 400 potency\nDuration: 20s\nShares a recast timer with Nascent Flash."
+    },
+    "25754": {
+      "name": "Oblation",
+      "level": 82,
+      "recastSec": 60,
+      "charges": 2,
+      "icon": "ui/icon/003000/003089_hr1.tex",
+      "description": "Reduces damage taken by target party member or self by 10%.\nDuration: 10s\nMaximum Charges: 2"
+    },
+    "25758": {
+      "name": "Heart of Corundum",
+      "level": 82,
+      "recastSec": 25,
+      "charges": 1,
+      "icon": "ui/icon/003000/003430_hr1.tex",
+      "description": "Reduces damage taken by target party member or self by 15%.\nDuration: 8s\nAdditional Effect: When targeting a party member while under the effect of Brutal Shell, that effect is also granted to the target\nDuration: 30s\nAdditional Effect: Grants Clarity of Corundum to target\nClarity of Corundum Effect: Reduces damage taken by 15%\nDuration: 4s\nAdditional Effect: Grants Catharsis of Corundum to target\nCatharsis of Corundum Effect: Restores HP when HP falls to 50% or below, or upon effect duration expiration\nCure Potency: 900\nDuration: 20s"
+    },
+    "25789": {
+      "name": "Improvised Finish",
+      "level": 80,
+      "recastSec": 1.5,
+      "charges": 1,
+      "icon": "ui/icon/003000/003479_hr1.tex",
+      "description": "Creates a barrier around self and all nearby party members. Damage absorbed increases with stacks of Rising Rhythm.\n0 Stacks: 5% of maximum HP\n1 Stack: 6% of maximum HP\n2 Stacks: 7% of maximum HP\n3 Stacks: 8% of maximum HP\n4 Stacks: 10% of maximum HP\nDuration: 30s\nCan only be executed while Improvisation is active.\n\n※This action cannot be assigned to a hotbar.\n※Improvisation changes to Improvised Finish when requirements for execution are met."
+    },
+    "25799": {
+      "name": "Radiant Aegis",
+      "level": 2,
+      "recastSec": 60,
+      "charges": 2,
+      "icon": "ui/icon/002000/002750_hr1.tex",
+      "description": "Orders Carbuncle to execute Radiant Aegis.\nRadiant Aegis Effect: Creates a barrier around self that absorbs damage totaling 20% of your maximum HP\nDuration: 30s\nMaximum Charges: 2\nCan only be executed while Carbuncle is summoned."
+    },
+    "25857": {
+      "name": "Magick Barrier",
+      "level": 86,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/003000/003237_hr1.tex",
+      "description": "Reduces magic damage taken by self and nearby party members by 10%, while increasing HP recovered by healing actions by 5%.\nDuration: 10s"
+    },
+    "25861": {
+      "name": "Aquaveil",
+      "level": 86,
+      "recastSec": 60,
+      "charges": 1,
+      "icon": "ui/icon/002000/002648_hr1.tex",
+      "description": "Reduces damage taken by a party member or self by 15%.\nDuration: 8s"
+    },
+    "25867": {
+      "name": "Protraction",
+      "level": 86,
+      "recastSec": 60,
+      "charges": 1,
+      "icon": "ui/icon/002000/002877_hr1.tex",
+      "description": "Increases maximum HP of a party member or self by 10% and restores the amount increased.\nAdditional Effect: Increases HP recovery via healing actions by 10%\nDuration: 10s"
+    },
+    "25868": {
+      "name": "Expedient",
+      "level": 90,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/002000/002878_hr1.tex",
+      "description": "Grants Expedience and Desperate Measures to all nearby party members.\nExpedience Effect: Increases movement speed\nDuration: 10s\nDesperate Measures Effect: Reduces damage taken by 10%\nDuration: 20s"
+    },
+    "25873": {
+      "name": "Exaltation",
+      "level": 86,
+      "recastSec": 60,
+      "charges": 1,
+      "icon": "ui/icon/003000/003561_hr1.tex",
+      "description": "Reduces damage taken by self or target party member by 10%.\nDuration: 8s\nAdditional Effect: Restores HP at the end of the effect's duration\nCure Potency: 500"
+    },
+    "34685": {
+      "name": "Tempera Coat",
+      "level": 10,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/003000/003835_hr1.tex",
+      "description": "Creates a barrier around self that absorbs damage totaling 20% of maximum HP.\nDuration: 10s\nReduces the recast time of Tempera Coat by 60 seconds when barrier is completely absorbed."
+    },
+    "34686": {
+      "name": "Tempera Grassa",
+      "level": 88,
+      "recastSec": 1,
+      "charges": 1,
+      "icon": "ui/icon/003000/003836_hr1.tex",
+      "description": "Removes Tempera Coat to create a barrier around self and all nearby party members that absorbs damage totaling 10% of maximum HP.\nDuration: 10s\nReduces the recast time of Tempera Coat by 30 seconds when barrier is completely absorbed.\nCan only be executed when under the effect of Tempera Coat."
+    },
+    "36920": {
+      "name": "Guardian",
+      "level": 92,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/002000/002524_hr1.tex",
+      "description": "Reduces damage taken by 40%.\nDuration: 15s\nAdditional Effect: Erects a magicked barrier which nullifies damage equivalent to a heal of 1,000 potency\nDuration: 15s"
+    },
+    "36923": {
+      "name": "Damnation",
+      "level": 92,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/002000/002573_hr1.tex",
+      "description": "Reduces damage taken by 40% and delivers an attack with a potency of 55 every time you suffer physical damage.\nDuration: 15s\nAdditional Effect: Grants Primeval Impulse when the effect expires or damage is taken\nPrimeval Impulse Effect: Healing over time\nCure Potency: 300\nDuration: 15s"
+    },
+    "36927": {
+      "name": "Shadowed Vigil",
+      "level": 92,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/003000/003094_hr1.tex",
+      "description": "Reduces damage taken by 40%.\nDuration: 15s\nAdditional Effect: Grants Vigilant\nDuration: 20s\nVigilant Effect: Restores HP when HP falls below 50% or upon effect duration expiration\nCure Potency: 1,200"
+    },
+    "36935": {
+      "name": "Great Nebula",
+      "level": 92,
+      "recastSec": 120,
+      "charges": 1,
+      "icon": "ui/icon/003000/003435_hr1.tex",
+      "description": "Reduces damage taken by 40%.\nAdditional Effect: Increases maximum HP by 20% and restores the amount increased.\nDuration: 15s"
+    },
+    "36962": {
+      "name": "Tengentsu",
+      "level": 82,
+      "recastSec": 15,
+      "charges": 1,
+      "icon": "ui/icon/003000/003190_hr1.tex",
+      "description": "Reduces the amount of damage taken by the next attack by 10%.\nDuration: 4s\nAdditional Effect: Grants Tengentsu's Foresight and increases Kenki Gauge by 10 when hit\nTengentsu's Foresight Effect: Gradually restores your HP and reduces damage taken by 10%\nDuration: 9s\nCure Potency: 200"
+    },
+    "37011": {
+      "name": "Divine Caress",
+      "level": 100,
+      "recastSec": 1,
+      "charges": 1,
+      "icon": "ui/icon/002000/002128_hr1.tex",
+      "description": "Creates a barrier around self and all party members near you that absorbs damage equivalent to a heal of 400 potency.\nDuration: 10s\nAdditional Effect: Grants Divine Aura when barrier effect expires\nDivine Aura Effect: Healing over time\nCure Potency: 200\nDuration: 15s\nCan only be executed while Divine Grace is active."
+    },
+    "37013": {
+      "name": "Concitation",
+      "level": 96,
+      "recastSec": 2.5,
+      "charges": 1,
+      "icon": "ui/icon/002000/002880_hr1.tex",
+      "description": "Restores own HP and the HP of all nearby party members.\nCure Potency: 200\nAdditional Effect: Erects a magicked barrier which nullifies damage equaling 180% of the amount of HP restored\nDuration: 30s\nEffect cannot be stacked with certain sage barrier effects."
+    },
+    "37015": {
+      "name": "Manifestation",
+      "level": 100,
+      "recastSec": 2.5,
+      "charges": 1,
+      "icon": "ui/icon/002000/002882_hr1.tex",
+      "description": "Restores target's HP.\nCure Potency: 360\nAdditional Effect: Grants Galvanize to target, nullifying damage equaling 180% of the amount of HP restored. When critical HP is restored, also grants Catalyze, nullifying damage equaling 180% the amount of HP restored.\nDuration: 30s\nEffect cannot be stacked with certain sage barrier effects.\nCan only be executed while under the effect of Seraphism.\n\n※This action cannot be assigned to a hotbar.\n※Adloquium changes to Manifestation when requirements for execution are met."
+    },
+    "37016": {
+      "name": "Accession",
+      "level": 100,
+      "recastSec": 2.5,
+      "charges": 1,
+      "icon": "ui/icon/002000/002883_hr1.tex",
+      "description": "Restores own HP and the HP of all nearby party members.\nCure Potency: 240\nAdditional Effect: Erects a magicked barrier which nullifies damage equaling 180% of the amount of HP restored\nDuration: 30s\nEffect cannot be stacked with certain sage barrier effects.\nCan only be executed while under the effect of Seraphism.\n\n※This action cannot be assigned to a hotbar.\n※Concitation changes to Accession when requirements for execution are met."
+    },
+    "37025": {
+      "name": "the Spire",
+      "level": 30,
+      "recastSec": 1,
+      "charges": 1,
+      "icon": "ui/icon/003000/003115_hr1.tex",
+      "description": "Creates a barrier around self or target party member that absorbs damage equivalent to a heal of 400 potency.\nDuration: 30s\n\n※This action cannot be assigned to a hotbar.\n※Play III changes to The Spire when requirements for execution are met."
+    },
+    "37027": {
+      "name": "the Bole",
+      "level": 30,
+      "recastSec": 1,
+      "charges": 1,
+      "icon": "ui/icon/003000/003111_hr1.tex",
+      "description": "Reduces damage taken by a party member or self by 10%.\nDuration: 15s\n\n※This action cannot be assigned to a hotbar.\n※Play II changes to The Bole when requirements for execution are met."
+    },
+    "37030": {
+      "name": "Helios Conjunction",
+      "level": 96,
+      "recastSec": 2.5,
+      "charges": 1,
+      "icon": "ui/icon/003000/003567_hr1.tex",
+      "description": "Restores own HP and the HP of all nearby party members.\nCure Potency: 250\nAdditional Effect: Regen\nCure Potency: 175\nDuration: 15s"
+    },
+    "37031": {
+      "name": "Sun Sign",
+      "level": 100,
+      "recastSec": 1,
+      "charges": 1,
+      "icon": "ui/icon/003000/003109_hr1.tex",
+      "description": "Reduces damage taken by self and nearby party members by 10%.\nDuration: 15s\nCan only be executed while Suntouched."
+    },
+    "37034": {
+      "name": "Eukrasian Prognosis II",
+      "level": 96,
+      "recastSec": 1.5,
+      "charges": 1,
+      "icon": "ui/icon/003000/003689_hr1.tex",
+      "description": "Restores own HP and the HP of all nearby party members.\nCure Potency: 100\nAdditional Effect: Erects a magicked barrier which nullifies damage equaling 360% of the amount of HP restored\nDuration: 30s\nEffect cannot be stacked with those of Eukrasian Diagnosis or scholar's Galvanize.\nCan only be executed while under the effect of Eukrasia.\n\n※This action cannot be assigned to a hotbar.\n※Prognosis changes to Eukrasian Prognosis II when requirements for execution are met."
+    }
+  }
+}

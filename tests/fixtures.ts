@@ -24,7 +24,7 @@ export function makePlan(overrides: Partial<Plan> = {}): Plan {
     timelineId: "test-fight",
     party: Array.from({ length: PARTY_SIZE }, (_, slot) => ({ slot, job: jobs[slot]! })),
     placements: [],
-    settings: { prepullSec: 10, shieldPotencyToHp: 50 },
+    settings: { prepullSec: 10, shieldPotencyToHp: 50, tankPotencyToHp: 25 },
     ...overrides,
   };
 }

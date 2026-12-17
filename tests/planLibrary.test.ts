@@ -31,6 +31,15 @@ beforeEach(() => {
 
 const reprisal = (tSec: number, id = `r${tSec}`) => ({ id, slot: 0, skillId: "reprisal", tSec });
 
+describe("legacy plans", () => {
+  test("the old 50 HP/potency default is dropped on load so the fight's default applies", async () => {
+    await store().loadPlan(makePlan({ timelineId: "fight-a", settings: { prepullSec: 10, shieldPotencyToHp: 50 } }), { source: "saved" });
+    expect(store().plan!.settings).toEqual({ prepullSec: 10 });
+    await store().loadPlan(makePlan({ timelineId: "fight-a", settings: { prepullSec: 10, shieldPotencyToHp: 64 } }), { source: "saved" });
+    expect(store().plan!.settings).toEqual({ prepullSec: 10, shieldPotencyToHp: 64 });
+  });
+});
+
 describe("startup (init)", () => {
   test("no draft, no hash: opens the first fight with a new plan", async () => {
     await store().init();

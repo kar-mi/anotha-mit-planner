@@ -9,6 +9,7 @@ import { abbrev, fmtTime, longestEffect, skillSummary } from "../../lib/format.t
 import { usePlanStore } from "../../state/planStore.ts";
 import { LANE_PAD, LABEL_W, ROW_H, timeToX } from "./layout.ts";
 import { scoped } from "../../lib/scopedClasses.ts";
+import { SkillIcon } from "../SkillIcon.tsx";
 
 const styles = scoped("tl");
 
@@ -40,7 +41,11 @@ function PlacementBar({ placement, row, plan, pxPerSec, invalid, selected }: Bar
   const width = Math.max(6, longestEffect(skill) * pxPerSec);
   const caster = plan.party.find((m) => m.slot === placement.slot);
   const target = placement.targetSlot !== undefined && placement.targetSlot !== placement.slot ? placement.targetSlot : undefined;
-  const label = width > skill.name.length * 6.5 + 16 ? skill.name : abbrev(skill.name);
+  const iconSize = ROW_H - 10;
+  const showIcon = Boolean(skill.icon) && width >= iconSize + 8;
+  const textRoom = width - (showIcon ? iconSize + 2 : 0);
+  // Narrow bars: the icon alone identifies the skill; without one, fall back to initials.
+  const label = textRoom > skill.name.length * 6.5 + 16 ? skill.name : showIcon && textRoom <= 24 ? "" : abbrev(skill.name);
   const title = [
     `${fmtTime(placement.tSec)} ${skillSummary(skill)}`,
     target !== undefined ? `Target: slot ${target + 1}` : "",
@@ -75,6 +80,7 @@ function PlacementBar({ placement, row, plan, pxPerSec, invalid, selected }: Bar
       {...attributes}
       {...listeners}
     >
+      {showIcon && <SkillIcon skill={skill} size={iconSize} />}
       {label}
       {target !== undefined && <span>→{target + 1}</span>}
     </div>

@@ -14,6 +14,18 @@
   "notes": [
     "TODO: damage data is placeholder. Events with placeholder: true need real kind, targets, damageType and unmitigatedDamage (median FFLogs unmitigatedAmount); remove the flag once updated."
   ],
+  "defaults": {
+    "source": "Item level sync 795; 7.5x BiS (ilvl 790) from The Balance via xivgear.app: DRK/MNK/NIN/SAM DMU sets, others current BiS. Potency estimates: see data/jobs/README.md.",
+    "maxHp": {
+      "tank": 325000,
+      "healer": 205000,
+      "melee": 227000,
+      "ranged": 226000,
+      "caster": 205000
+    },
+    "shieldPotencyToHp": 80,
+    "tankPotencyToHp": 50
+  },
   "events": [
     {
       "id": "revolting-ruin-iii-1",

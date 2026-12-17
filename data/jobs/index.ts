@@ -1,6 +1,6 @@
 /**
  * Job metadata and skill tables (Dawntrail 7.x, level 100 values).
- * Only mitigation, shields, max-HP buffs and invulns are modelled; heals and regens are not.
+ * Only mitigation, shields (oGCD and GCD), max-HP buffs and invulns are modelled; heals and regens are not.
  */
 import { JOB_ROLE, type SkillCatalog } from "../../shared/jobs.ts";
 import { JOBS } from "../../shared/schema.ts";
@@ -28,17 +28,23 @@ export const JOB_INFO: Record<Job, JobInfo> = Object.fromEntries(
   JOBS.map((job) => [job, { job, name: JOB_NAMES[job], role: JOB_ROLE[job] }]),
 ) as Record<Job, JobInfo>;
 
+/** Skills with a game action get `<id>.png` from data/icons (downloaded by `bun run fetch-icons`). */
+const withIcon = (s: Skill): Skill => (s.actionId && !s.icon ? { ...s, icon: `${s.id}.png` } : s);
+const withIcons = (list: Skill[]) => list.map(withIcon);
+
 const ROLE_ACTIONS: Record<Role, Skill[]> = {
-  tank: [rampart, reprisal],
+  tank: withIcons([rampart, reprisal]),
   healer: [],
-  melee: [feint],
+  melee: withIcons([feint]),
   ranged: [],
-  caster: [addle],
+  caster: withIcons([addle]),
 };
 
-const JOB_SKILLS: Record<Job, Skill[]> = {
-  PLD, WAR, DRK, GNB, WHM, SCH, AST, SGE, MNK, DRG, NIN, SAM, RPR, VPR, BRD, MCH, DNC, BLM, SMN, RDM, PCT,
-};
+const JOB_SKILLS: Record<Job, Skill[]> = Object.fromEntries(
+  Object.entries({ PLD, WAR, DRK, GNB, WHM, SCH, AST, SGE, MNK, DRG, NIN, SAM, RPR, VPR, BRD, MCH, DNC, BLM, SMN, RDM, PCT }).map(
+    ([job, list]) => [job, withIcons(list)],
+  ),
+) as Record<Job, Skill[]>;
 
 /** All skills usable by a job: job actions first, then role actions. */
 export const SKILLS_BY_JOB: Record<Job, Skill[]> = Object.fromEntries(

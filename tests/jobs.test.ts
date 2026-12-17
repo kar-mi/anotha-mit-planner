@@ -50,6 +50,48 @@ describe("job data", () => {
     expect(skillsFor("PLD", 100).map((s) => s.id)).toContain("guardian");
   });
 
+  test("every skill has a game actionId and an icon file", async () => {
+    for (const s of new Set(allSkills)) {
+      expect(s.actionId, s.id).toBeNumber();
+      expect(s.icon, s.id).toBe(`${s.id}.png`);
+      expect(await Bun.file(`${import.meta.dir}/../data/icons/${s.icon}`).exists(), `icon for ${s.id}`).toBe(true);
+    }
+  });
+
+  test("every skill's actionId is in the game-data snapshot (bun run fetch-actions)", async () => {
+    const snapshot = await Bun.file(`${import.meta.dir}/../data/jobs/_source/actions.json`).json();
+    for (const s of new Set(allSkills)) expect(snapshot.actions[String(s.actionId)], s.id).toBeDefined();
+  });
+
+  test("skills sharing a cooldownGroup share recast and charges", () => {
+    const groups = new Map<string, { cooldownSec: number; charges?: number }>();
+    for (const s of new Set(allSkills)) {
+      if (!s.cooldownGroup) continue;
+      const first = groups.get(s.cooldownGroup);
+      if (first) expect({ cooldownSec: s.cooldownSec, charges: s.charges }, s.id).toEqual(first);
+      else groups.set(s.cooldownGroup, { cooldownSec: s.cooldownSec, charges: s.charges });
+    }
+  });
+
+  test("conditional effects name real skills; stack groups are used consistently", () => {
+    for (const s of new Set(allSkills)) {
+      for (const e of s.effects) for (const id of e.requiresCasterActive ?? []) expect(SKILLS_BY_ID.has(id), `${s.id} -> ${id}`).toBe(true);
+    }
+    const kinds = new Map<string, string>();
+    for (const s of new Set(allSkills)) {
+      for (const e of s.effects) {
+        if (!e.stackGroup) continue;
+        expect(kinds.get(e.stackGroup) ?? e.kind, `${s.id} in ${e.stackGroup}`).toBe(e.kind);
+        kinds.set(e.stackGroup, e.kind);
+      }
+    }
+  });
+
+  test("GCD skills recast in 1.5–2.5s; healers have GCD shields", () => {
+    for (const s of new Set(allSkills).values()) if (s.gcd) expect(s.cooldownSec, s.id).toBeWithin(1.5, 2.51);
+    for (const job of ["SCH", "SGE", "AST"] as const) expect(SKILLS_BY_JOB[job].some((s) => s.gcd), job).toBe(true);
+  });
+
   test("lookup by id", () => {
     expect(SKILLS_BY_ID.get("reprisal")?.cooldownSec).toBe(60);
     expect(SKILLS_BY_ID.get("holos")?.effects).toHaveLength(2);

@@ -13,6 +13,12 @@ Static fight timelines. Each `<id>.json` is validated against `TimelineSchema` i
   "durationSec": 189,                // enrage / end of the timeline
   "source": { "logs": 30, "encounterId": 1085, "generatedFrom": "...", "generatedAt": "2026-12-16" },
   "phases": [{ "name": "P2", "startSec": 190 }],   // optional
+  "defaults": {                      // optional gear assumptions for this fight (e.g. ilvl sync)
+    "source": "ilvl sync 795; 7.5x BiS via xivgear.app",
+    "maxHp": { "tank": 325000, "healer": 205000 },   // per role; missing roles use shared/jobs.ts
+    "shieldPotencyToHp": 80,         // healer potency shields -> HP
+    "tankPotencyToHp": 50            // tank potency shields -> HP
+  },
   "notes": ["TODO: ..."],            // optional maintainer notes
   "events": [                        // sorted by tSec, unique ids
     {
@@ -45,7 +51,7 @@ How the import works:
 - Casts seen in fewer than half the logs are dropped (`--min-presence`).
 - Same-named casts within 1.5 s are merged into one event (`--merge-window`), and their variant ids go into `note`.
 - The analyzer only provides times and names, so every new event starts as `kind: "info"`, `targets: "none"`. Fill in `kind`, `damageType`, `targets`, `unmitigatedDamage` and `hits` by hand.
-- Re-running the import keeps those annotations for any event whose `id` is unchanged.
+- Re-running the import keeps those annotations for any event whose `id` is unchanged, as well as `notes` and `defaults`.
 
 ## ⚠ Placeholder damage (needs updating)
 `--placeholder-damage <n>` fills every event that has no damage data with stand-in values: `kind: "raidwide"`, `targets: "party"`, `damageType: "magical"`, `unmitigatedDamage: <n>`, and **`placeholder: true`**. The importer also adds a `TODO` entry to the timeline's `notes`.

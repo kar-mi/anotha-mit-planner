@@ -43,6 +43,16 @@ describe("planStore", () => {
     expect(store().plan!.settings).toEqual({ prepullSec: 10, shieldPotencyToHp: 42 });
   });
 
+  test("setSettings with undefined clears an override (back to the fight default)", () => {
+    store().setSettings({ shieldPotencyToHp: 42, tankPotencyToHp: 30 });
+    store().setSettings({ shieldPotencyToHp: undefined });
+    expect(store().plan!.settings).toEqual({ prepullSec: 10, tankPotencyToHp: 30 });
+  });
+
+  test("new plans leave potency conversions to the fight", () => {
+    expect(store().plan!.settings).toEqual({ prepullSec: 10 });
+  });
+
   test("changing job removes skills the new job can't use", () => {
     store().upsertPlacement({ id: "a", slot: 0, skillId: "guardian", tSec: 5 });
     store().upsertPlacement({ id: "b", slot: 0, skillId: "reprisal", tSec: 5 });

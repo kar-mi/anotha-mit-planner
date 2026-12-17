@@ -40,6 +40,10 @@
   color: var(--fgColor-muted);
 }
 
+.ed-suppressed {
+  color: var(--fgColor-attention);
+}
+
 .ed-hpBar {
   display: inline-block;
   width: 4rem;

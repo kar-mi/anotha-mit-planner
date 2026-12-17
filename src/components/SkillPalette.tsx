@@ -6,6 +6,7 @@ import { skillSummary } from "../lib/format.ts";
 import { KEYBOARD_LEAD_SEC, usePlanStore } from "../state/planStore.ts";
 import "./SkillPalette.css";
 import { scoped } from "../lib/scopedClasses.ts";
+import { SkillIcon } from "./SkillIcon.tsx";
 
 const styles = scoped("sp");
 
@@ -18,8 +19,9 @@ export interface PaletteDragData {
 export function SkillChip({ skill, overlay = false }: { skill: Skill; overlay?: boolean }) {
   return (
     <span className={`${styles.chip} ${overlay ? styles.overlay : ""}`}>
+      <SkillIcon skill={skill} size={18} />
       {skill.name}
-      <span className={styles.cd}>{skill.cooldownSec}s</span>
+      <span className={styles.cd}>{skill.gcd ? "GCD" : `${skill.cooldownSec}s`}</span>
     </span>
   );
 }
@@ -37,8 +39,9 @@ function DraggableSkill({ skill, casterSlot }: { skill: Skill; casterSlot: numbe
         {...attributes}
         {...listeners}
       >
+        <SkillIcon skill={skill} size={18} />
         {skill.name}
-        <span className={styles.cd}>{skill.cooldownSec}s</span>
+        <span className={styles.cd}>{skill.gcd ? "GCD" : `${skill.cooldownSec}s`}</span>
       </button>
     </Tooltip>
   );
@@ -51,6 +54,8 @@ export function SkillPalette() {
   const pinned = usePlanStore((s) => s.timeline?.events.find((e) => e.id === s.pinnedEventId));
   if (!member) return null;
   const skills = skillsFor(member.job, level);
+  const ogcds = skills.filter((s) => !s.gcd);
+  const gcds = skills.filter((s) => s.gcd);
 
   return (
     <Stack gap="condensed">
@@ -64,11 +69,25 @@ export function SkillPalette() {
       {skills.length === 0 ? (
         <Text size="small">No mitigation skills modelled for this job.</Text>
       ) : (
-        <div className={styles.grid}>
-          {skills.map((s) => (
-            <DraggableSkill key={s.id} skill={s} casterSlot={slot} />
-          ))}
-        </div>
+        <>
+          <div className={styles.grid}>
+            {ogcds.map((s) => (
+              <DraggableSkill key={s.id} skill={s} casterSlot={slot} />
+            ))}
+          </div>
+          {gcds.length > 0 && (
+            <>
+              <Text size="small" weight="semibold" className="fgColor-muted">
+                GCD shields
+              </Text>
+              <div className={styles.grid}>
+                {gcds.map((s) => (
+                  <DraggableSkill key={s.id} skill={s} casterSlot={slot} />
+                ))}
+              </div>
+            </>
+          )}
+        </>
       )}
     </Stack>
   );

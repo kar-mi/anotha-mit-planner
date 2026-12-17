@@ -9,18 +9,24 @@
  *   taken          = max(0, afterMit − remaining shields)   (0 under an invuln)
  *   survives       = taken < effectiveMaxHp
  *
+ * Stacking: effects in one stack group (Effect.stackGroup, else the effect
+ * itself) don't stack on a target. Mits and max-HP buffs keep the strongest;
+ * a newer shield overwrites an older one.
+ *
  * Shields are tracked across the fight in event order: a shield that absorbs
- * damage is depleted for later events within its duration. "random"-target
- * events are evaluated on every member (worst case), which also depletes
- * every member's shields: a pessimistic simplification.
+ * damage is depleted for later events within its duration. Multi-hit events
+ * are absorbed hit by hit (so Haima-style stacks refresh between hits).
+ * "random"-target events are evaluated on every member (worst case), which
+ * also depletes every member's shields: a pessimistic simplification.
  */
-import { DEFAULT_MAX_HP, JOB_ROLE, type SkillCatalog } from "./jobs.ts";
-import type { DamageType, Effect, PartyMember, Placement, Plan, Skill, Timeline, TimelineEvent } from "./types.ts";
+import { JOB_ROLE, resolveGear, type GearValues, type SkillCatalog } from "./jobs.ts";
+import type { DamageType, Effect, PartyMember, Placement, Plan, Skill, Timeline, TimelineDefaults, TimelineEvent } from "./types.ts";
 
 // ---------------------------------------------------------------- targeting
 
-export function maxHpOf(member: PartyMember): number {
-  return member.maxHp ?? DEFAULT_MAX_HP[JOB_ROLE[member.job]];
+/** Max HP of a member: their own value, else the role default (timeline > global). */
+export function maxHpOf(member: PartyMember, gear: GearValues = resolveGear()): number {
+  return member.maxHp ?? gear.maxHp[JOB_ROLE[member.job]];
 }
 
 export function memberAt(plan: Plan, slot: number): PartyMember {
@@ -82,26 +88,79 @@ function effectApplies(effect: Effect, placement: Placement, slot: number): bool
   }
 }
 
-/** Effects covering `slot` at time `tSec`. A window is [start, start + duration). */
-export function activeEffectsAt(plan: Plan, catalog: SkillCatalog, tSec: number, slot: number): ActiveEffect[] {
+/** Effects in one stack group don't stack on a target. */
+export function stackKey(skill: Skill, effectIndex: number): string {
+  return skill.effects[effectIndex]?.stackGroup ?? `${skill.id}:${effectIndex}`;
+}
+
+/**
+ * Whether the caster of `placement` had one of `skillIds` active on themselves
+ * when it was cast (for conditional effects such as Intervention's bonus).
+ */
+function casterHasActive(plan: Plan, catalog: SkillCatalog, placement: Placement, skillIds: readonly string[]): boolean {
+  const t = placement.tSec;
+  return plan.placements.some((p) => {
+    if (p.id === placement.id || p.slot !== placement.slot || !skillIds.includes(p.skillId)) return false;
+    const skill = catalog.byId.get(p.skillId);
+    return !!skill?.effects.some((e) => effectApplies(e, p, placement.slot) && t >= p.tSec && t < p.tSec + e.durationSec);
+  });
+}
+
+/** Every effect instance that covers `slot` at some point, ignoring overwrites. */
+function instancesFor(plan: Plan, catalog: SkillCatalog, slot: number): ActiveEffect[] {
   const out: ActiveEffect[] = [];
   for (const placement of plan.placements) {
     const skill = catalog.byId.get(placement.skillId);
     if (!skill) continue;
     skill.effects.forEach((effect, effectIndex) => {
-      const startSec = placement.tSec;
-      const endSec = startSec + effect.durationSec;
-      if (tSec >= startSec && tSec < endSec && effectApplies(effect, placement, slot)) {
-        out.push({ placement, skill, effect, effectIndex, startSec, endSec });
-      }
+      if (!effectApplies(effect, placement, slot)) return;
+      if (effect.requiresCasterActive && !casterHasActive(plan, catalog, placement, effect.requiresCasterActive)) return;
+      out.push({ placement, skill, effect, effectIndex, startSec: placement.tSec, endSec: placement.tSec + effect.durationSec });
     });
   }
   return out;
 }
 
+/**
+ * Effects covering `slot` at time `tSec`. A window is [start, start + duration).
+ * A shield ends early when a newer shield of the same stack group lands on the
+ * same target (it is overwritten). Stacking between mits is resolved later.
+ */
+export function activeEffectsAt(plan: Plan, catalog: SkillCatalog, tSec: number, slot: number): ActiveEffect[] {
+  const all = instancesFor(plan, catalog, slot);
+  return all.filter((a) => {
+    if (tSec < a.startSec || tSec >= a.endSec) return false;
+    if (a.effect.kind !== "shield") return true;
+    const key = stackKey(a.skill, a.effectIndex);
+    return !all.some(
+      (b) =>
+        b !== a &&
+        b.effect.kind === "shield" &&
+        stackKey(b.skill, b.effectIndex) === key &&
+        (b.startSec > a.startSec || (b.startSec === a.startSec && b.placement.id > a.placement.id)) &&
+        b.startSec <= tSec,
+    );
+  });
+}
+
 function mitMatches(mitType: "all" | "physical" | "magical", damageType: DamageType | undefined): boolean {
   if (mitType === "all") return true;
   return mitType === damageType;
+}
+
+/** Strongest of each stack group (ties: earliest cast). Returns [kept, suppressed with the winner]. */
+function strongestPerGroup(active: ActiveEffect[], value: (a: ActiveEffect) => number): [ActiveEffect[], [ActiveEffect, ActiveEffect][]] {
+  const best = new Map<string, ActiveEffect>();
+  for (const a of active) {
+    const key = stackKey(a.skill, a.effectIndex);
+    const cur = best.get(key);
+    if (!cur || value(a) > value(cur) || (value(a) === value(cur) && a.startSec < cur.startSec)) best.set(key, a);
+  }
+  const kept = active.filter((a) => best.get(stackKey(a.skill, a.effectIndex)) === a);
+  const suppressed = active
+    .filter((a) => best.get(stackKey(a.skill, a.effectIndex)) !== a)
+    .map((a): [ActiveEffect, ActiveEffect] => [a, best.get(stackKey(a.skill, a.effectIndex))!]);
+  return [kept, suppressed];
 }
 
 // ---------------------------------------------------------------- hit computation
@@ -113,13 +172,18 @@ export interface MitContribution {
   pct: number;
 }
 
+/** A mit that was active but didn't count because a stronger one in its group did. */
+export interface SuppressedMit extends MitContribution {
+  byName: string;
+}
+
 export interface ShieldContribution {
   skillId: string;
   skillName: string;
   casterSlot: number;
   /** Shield HP left when this event lands (after earlier hits depleted it). */
   available: number;
-  /** HP this event removed from the shield. */
+  /** HP this event removed from the shield (including refreshed stacks). */
   absorbed: number;
 }
 
@@ -133,6 +197,8 @@ export interface TargetResult {
   /** Combined mitigation, 0..1 (1 − Π(1 − pct)). */
   mitPct: number;
   mitigations: MitContribution[];
+  /** Mits that didn't stack (e.g. Tactician under Troubadour). */
+  suppressed: SuppressedMit[];
   afterMit: number;
   shields: ShieldContribution[];
   shieldAbsorbed: number;
@@ -152,68 +218,97 @@ export interface HitResult {
   worst?: TargetResult;
 }
 
-/** Remaining HP per shield instance: key = `${placementId}:${effectIndex}:${slot}`. */
-export type ShieldState = Map<string, number>;
+/** Shield HP left (and refresh stacks left) per shield instance: key = `${placementId}:${effectIndex}:${slot}`. */
+export type ShieldState = Map<string, { hp: number; stacks: number }>;
 
 const shieldKey = (a: ActiveEffect, slot: number) => `${a.placement.id}:${a.effectIndex}:${slot}`;
 
-function shieldSize(a: ActiveEffect, plan: Plan, targetEffMaxHp: number): number {
+function shieldSize(a: ActiveEffect, plan: Plan, gear: GearValues, targetEffMaxHp: number): number {
   const e = a.effect;
   if (e.kind !== "shield") return 0;
-  if (e.potency !== undefined) return e.potency * plan.settings.shieldPotencyToHp;
-  const base = e.hpOf === "caster" ? maxHpOf(memberAt(plan, a.placement.slot)) : targetEffMaxHp;
+  const caster = memberAt(plan, a.placement.slot);
+  if (e.potency !== undefined) {
+    const perPotency = JOB_ROLE[caster.job] === "tank" ? gear.tankPotencyToHp : gear.shieldPotencyToHp;
+    return e.potency * perPotency;
+  }
+  const base = e.hpOf === "caster" ? maxHpOf(caster, gear) : targetEffMaxHp;
   return (e.hpPct ?? 0) * base;
 }
 
 /**
  * Compute one event's damage on every targeted member. Pass a shared
  * `shieldState` (as computeTimeline does) to carry shield depletion between
- * events; omit it to evaluate the event in isolation.
+ * events; omit it to evaluate the event in isolation. `defaults` are the
+ * timeline's gear defaults (max HP, potency conversion).
  */
 export function computeHit(
   event: TimelineEvent,
   plan: Plan,
   catalog: SkillCatalog,
   shieldState: ShieldState = new Map(),
+  defaults?: TimelineDefaults,
 ): HitResult {
   const slots = targetSlots(event, plan);
   const perHit = event.unmitigatedDamage;
   if (perHit === undefined || slots.length === 0) return { event, hasDamage: false, targets: [] };
+  const gear = resolveGear(plan.settings, defaults);
 
   const targets = slots.map((slot): TargetResult => {
     const member = memberAt(plan, slot);
     const active = activeEffectsAt(plan, catalog, event.tSec, slot);
 
-    const maxHp = maxHpOf(member);
-    const effectiveMaxHp = Math.round(
-      active.reduce((hp, a) => (a.effect.kind === "maxhp" ? hp * (1 + a.effect.pct) : hp), maxHp),
+    const maxHp = maxHpOf(member, gear);
+    const [hpBuffs] = strongestPerGroup(
+      active.filter((a) => a.effect.kind === "maxhp"),
+      (a) => (a.effect.kind === "maxhp" ? a.effect.pct : 0),
     );
+    const effectiveMaxHp = Math.round(hpBuffs.reduce((hp, a) => (a.effect.kind === "maxhp" ? hp * (1 + a.effect.pct) : hp), maxHp));
 
-    const mitigations: MitContribution[] = [];
-    let mitMult = 1;
-    for (const a of active) {
-      if (a.effect.kind !== "mit" || !mitMatches(a.effect.damageType, event.damageType)) continue;
-      mitMult *= 1 - a.effect.pct;
-      mitigations.push({ skillId: a.skill.id, skillName: a.skill.name, casterSlot: a.placement.slot, pct: a.effect.pct });
-    }
+    const matching = active.filter((a) => a.effect.kind === "mit" && mitMatches(a.effect.damageType, event.damageType));
+    const pctOf = (a: ActiveEffect) => (a.effect.kind === "mit" ? a.effect.pct : 0);
+    const [mits, losers] = strongestPerGroup(matching, pctOf);
+    const contribution = (a: ActiveEffect): MitContribution => ({
+      skillId: a.skill.id, skillName: a.skill.name, casterSlot: a.placement.slot, pct: pctOf(a),
+    });
+    const mitigations = mits.map(contribution);
+    const suppressed = losers.map(([a, by]) => ({ ...contribution(a), byName: by.skill.name }));
+    const mitMult = mitigations.reduce((m, c) => m * (1 - c.pct), 1);
 
     const invuln = active.some((a) => a.effect.kind === "invuln");
-    const unmitigated = perHit * (event.hits ?? 1);
+    const hits = event.hits ?? 1;
+    const unmitigated = perHit * hits;
     const afterMit = Math.round(unmitigated * mitMult);
 
-    // Shields soak in placement order (earliest cast first).
-    let remainingDamage = invuln ? 0 : afterMit;
-    const shields: ShieldContribution[] = [];
-    for (const a of active.filter((a) => a.effect.kind === "shield").sort((x, y) => x.startSec - y.startSec)) {
+    // Shields soak in placement order (earliest cast first), one hit at a time.
+    const shieldList = active.filter((a) => a.effect.kind === "shield").sort((x, y) => x.startSec - y.startSec);
+    const shields: ShieldContribution[] = shieldList.map((a) => {
+      const full = Math.round(shieldSize(a, plan, gear, effectiveMaxHp));
       const key = shieldKey(a, slot);
-      const available = shieldState.get(key) ?? Math.round(shieldSize(a, plan, effectiveMaxHp));
-      const absorbed = Math.min(available, remainingDamage);
-      remainingDamage -= absorbed;
-      shieldState.set(key, available - absorbed);
-      shields.push({ skillId: a.skill.id, skillName: a.skill.name, casterSlot: a.placement.slot, available, absorbed });
+      if (!shieldState.has(key)) shieldState.set(key, { hp: full, stacks: a.effect.kind === "shield" ? (a.effect.stacks ?? 0) : 0 });
+      return { skillId: a.skill.id, skillName: a.skill.name, casterSlot: a.placement.slot, available: shieldState.get(key)!.hp, absorbed: 0 };
+    });
+
+    let taken = 0;
+    if (!invuln) {
+      for (let h = 0; h < hits; h++) {
+        // Spread rounding so the hits sum exactly to afterMit.
+        let remaining = Math.round((afterMit * (h + 1)) / hits) - Math.round((afterMit * h) / hits);
+        shieldList.forEach((a, i) => {
+          const state = shieldState.get(shieldKey(a, slot))!;
+          const absorbed = Math.min(state.hp, remaining);
+          remaining -= absorbed;
+          state.hp -= absorbed;
+          shields[i]!.absorbed += absorbed;
+          // A fully absorbed stacked shield (Haima) comes back after the hit.
+          if (state.hp === 0 && absorbed > 0 && state.stacks > 0) {
+            state.stacks--;
+            state.hp = Math.round(shieldSize(a, plan, gear, effectiveMaxHp));
+          }
+        });
+        taken += remaining;
+      }
     }
     const shieldAbsorbed = shields.reduce((n, s) => n + s.absorbed, 0);
-    const taken = remainingDamage;
 
     return {
       slot,
@@ -222,6 +317,7 @@ export function computeHit(
       unmitigated,
       mitPct: 1 - mitMult,
       mitigations,
+      suppressed,
       afterMit,
       shields,
       shieldAbsorbed,
@@ -244,5 +340,5 @@ export function computeTimeline(timeline: Timeline, plan: Plan, catalog: SkillCa
   const shieldState: ShieldState = new Map();
   return [...timeline.events]
     .sort((a, b) => a.tSec - b.tSec)
-    .map((event) => computeHit(event, plan, catalog, shieldState));
+    .map((event) => computeHit(event, plan, catalog, shieldState, timeline.defaults));
 }
