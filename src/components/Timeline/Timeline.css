@@ -84,14 +84,24 @@
   border-left-color: var(--borderColor-emphasis);
 }
 
-/* ---------- boss events ---------- */
-.tl-event {
+/* ---------- grid lines ---------- */
+.tl-gridLines {
   position: absolute;
   top: 0;
   bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-repeat: repeat-x;
+}
+
+/* ---------- boss events ---------- */
+.tl-event {
+  position: absolute;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
+  height: 18px;
   padding: 0;
   border: none;
   background: none;
@@ -99,30 +109,91 @@
   font: inherit;
   font-size: var(--text-caption-size);
   cursor: pointer;
-  transform: translateX(-5px);
+  /* centre the marker on its time */
+  transform: translateX(-9px);
 }
 
-.tl-eventDot {
+.tl-event:focus-visible {
+  outline: none;
+}
+
+.tl-event:focus-visible .tl-marker::before {
+  outline: 2px solid var(--focus-outlineColor);
+  outline-offset: 1px;
+}
+
+/* The shape is drawn by ::before so diamonds can rotate without rotating the number. */
+.tl-marker {
+  position: relative;
   flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tl-marker::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   border: 2px solid currentColor;
   background-color: var(--bgColor-default);
 }
 
-.tl-eventDies .tl-eventDot {
+.tl-markerNum {
+  position: relative;
+  font-size: 10px;
+  font-weight: var(--base-text-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.tl-shapeCircle::before {
+  border-radius: 50%;
+}
+
+.tl-shapeSquare::before {
+  border-radius: 3px;
+}
+
+.tl-shapeDiamond::before {
+  inset: 2px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.tl-shapeDashed::before {
+  border-radius: 50%;
+  border-style: dashed;
+}
+
+.tl-shapeFilled::before {
+  border-radius: 3px;
+  background-color: currentColor;
+}
+
+.tl-shapeFilled .tl-markerNum {
+  color: var(--fgColor-onEmphasis);
+}
+
+.tl-eventDies .tl-marker::before {
   background-color: var(--bgColor-danger-emphasis);
   border-color: var(--borderColor-danger-emphasis);
 }
 
-.tl-eventPlaceholder .tl-eventDot {
+.tl-eventDies .tl-markerNum {
+  color: var(--fgColor-onEmphasis);
+}
+
+.tl-eventPlaceholder .tl-marker::before {
   border-style: dashed;
 }
 
+.tl-eventActive .tl-marker::before {
+  box-shadow: 0 0 0 2px var(--borderColor-accent-emphasis);
+}
+
 .tl-eventName {
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--fgColor-default);
 }

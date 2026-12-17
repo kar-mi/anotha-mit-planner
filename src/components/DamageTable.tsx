@@ -6,6 +6,7 @@ import type { HitResult } from "../../shared/mitigation.ts";
 import { KIND_LABEL_VARIANT } from "../lib/colors.ts";
 import { csvFilename, resultsToCsv } from "../lib/csv.ts";
 import { downloadText } from "../lib/download.ts";
+import { damageEventNumbers } from "../lib/eventMarkers.ts";
 import { fmtNum, fmtPct, fmtTime } from "../lib/format.ts";
 import { usePlanStore } from "../state/planStore.ts";
 import "./DamageTable.css";
@@ -21,6 +22,7 @@ export function DamageTable({ results }: { results: Map<string, HitResult> }) {
   const [showAll, setShowAll] = useState(false);
   if (!plan || !timeline) return null;
 
+  const numbers = damageEventNumbers(results);
   const job = (slot: number) => plan.party.find((m) => m.slot === slot)?.job ?? "?";
   const rows = [...results.values()].filter((r) => showAll || r.hasDamage);
   const lethal = rows.filter((r) => r.targets.some((t) => !t.survives)).length;
@@ -29,7 +31,7 @@ export function DamageTable({ results }: { results: Map<string, HitResult> }) {
     <Stack gap="condensed">
       <Stack direction="horizontal" justify="space-between" align="center" wrap="wrap">
         <Text size="small" className="fgColor-muted">
-          {rows.length} events{lethal > 0 ? ` · ${lethal} lethal` : ""}. Each row shows the worst-hit target. Click a row to pin it on the timeline.
+          {rows.length} events{lethal > 0 ? ` · ${lethal} lethal` : ""}. Each row shows the worst-hit target; # matches the markers on the timeline. Click a row to pin it.
         </Text>
         <Stack direction="horizontal" align="center" gap="normal">
           <InlineField label="Show non-damage events">
@@ -48,6 +50,7 @@ export function DamageTable({ results }: { results: Map<string, HitResult> }) {
         <table className={styles.table}>
           <thead>
             <tr>
+              <th title="Matches the numbered markers on the timeline">#</th>
               <th>Time</th>
               <th className={styles.left}>Ability</th>
               <th className={styles.left}>Kind</th>
@@ -74,6 +77,7 @@ export function DamageTable({ results }: { results: Map<string, HitResult> }) {
                   onMouseLeave={() => hoverEvent(null)}
                   onClick={() => pinEvent(ev.id)}
                 >
+                  <td className={styles.muted}>{numbers.get(ev.id) ?? "–"}</td>
                   <td>{fmtTime(ev.tSec)}</td>
                   <td className={styles.left}>
                     {ev.name}

@@ -1,16 +1,45 @@
-import { useEffect, useMemo, useRef } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef } from "react";
+import { Tooltip } from "@primer/react";
 import { validatePlan } from "../../../shared/cooldowns.ts";
 import type { HitResult } from "../../../shared/mitigation.ts";
+import type { EventKind } from "../../../shared/types.ts";
 import { CATALOG } from "../../../data/jobs/index.ts";
 import { KIND_FG } from "../../lib/colors.ts";
+import { damageEventNumbers, layoutMarkers, MARKER_SIZE } from "../../lib/eventMarkers.ts";
 import { fmtTime } from "../../lib/format.ts";
 import { usePlanStore } from "../../state/planStore.ts";
 import { Lane } from "./Lane.tsx";
-import { EVENT_LANE_H, LABEL_W, tickStep, timeToX, xToTime } from "./layout.ts";
+import { EVENT_LANE_H, gridStep, LABEL_W, tickStep, timeToX, xToTime } from "./layout.ts";
 import "./Timeline.css";
 import { scoped } from "../../lib/scopedClasses.ts";
 
 const styles = scoped("tl");
+
+/** Marker shape per event kind, so kinds stay distinguishable without reading the name. */
+const MARKER_SHAPE: Record<EventKind, string> = {
+  raidwide: styles.shapeCircle!,
+  tankbuster: styles.shapeSquare!,
+  "shared-tb": styles.shapeSquare!,
+  stack: styles.shapeDiamond!,
+  spread: styles.shapeDiamond!,
+  dot: styles.shapeDashed!,
+  enrage: styles.shapeFilled!,
+  info: styles.shapeCircle!,
+};
+
+/** Repeating 1px lines every `minor` and `major` seconds, aligned so a line falls on t = 0. */
+function gridBackground(prepullSec: number, pxPerSec: number, minor: number, major: number): CSSProperties {
+  const layer = (step: number, color: string) => ({
+    image: `repeating-linear-gradient(to right, ${color} 0 1px, transparent 1px ${step * pxPerSec}px)`,
+    pos: `${(((prepullSec % step) + step) % step) * pxPerSec}px 0`,
+  });
+  const layers = [layer(major, "var(--borderColor-default)")];
+  if (minor < major) layers.push(layer(minor, "var(--borderColor-muted)"));
+  return {
+    backgroundImage: layers.map((l) => l.image).join(", "),
+    backgroundPosition: layers.map((l) => l.pos).join(", "),
+  };
+}
 
 export function Timeline({ results }: { results: Map<string, HitResult> }) {
   const timeline = usePlanStore((s) => s.timeline);
@@ -50,17 +79,30 @@ export function Timeline({ results }: { results: Map<string, HitResult> }) {
     return () => el.removeEventListener("wheel", onWheel);
   }, [plan, setZoom]);
 
+  const prepullSec = plan?.settings.prepullSec ?? 0;
+  // Only damaging events go on the timeline; the damage table still lists the rest.
+  const markers = useMemo(() => {
+    const numbers = damageEventNumbers(results);
+    const items = (timeline?.events ?? [])
+      .filter((ev) => numbers.has(ev.id))
+      .map((ev) => ({ event: ev, n: numbers.get(ev.id)!, x: timeToX(ev.tSec, prepullSec, pxPerSec) }));
+    return layoutMarkers(items);
+  }, [results, timeline, prepullSec, pxPerSec]);
+
   if (!timeline || !plan) return null;
-  const { prepullSec } = plan.settings;
   const trackWidth = timeToX(timeline.durationSec, prepullSec, pxPerSec) + 40;
   const step = tickStep(pxPerSec);
+  const minor = gridStep(pxPerSec);
   const ticks: number[] = [];
   for (let t = Math.ceil(-prepullSec / step) * step; t <= timeline.durationSec; t += step) ticks.push(t);
-  const events = timeline.events;
+  const gridLines = gridBackground(prepullSec, pxPerSec, minor, step);
 
   return (
     <div ref={scroller} className={styles.scroller} onClick={() => selectPlacement(null)}>
       <div className={styles.grid} style={{ width: LABEL_W + trackWidth }}>
+        {/* grid lines behind every lane: minor lines at the snap step, major lines at the ruler ticks */}
+        <div className={styles.gridLines} style={{ left: LABEL_W, width: trackWidth, ...gridLines }} />
+
         {/* ruler */}
         <div className={`${styles.row} ${styles.rulerRow}`} style={{ height: 22 }}>
           <div className={styles.label} style={{ width: LABEL_W }}>
@@ -81,37 +123,34 @@ export function Timeline({ results }: { results: Map<string, HitResult> }) {
             {timeline.boss}
           </div>
           <div className={styles.track} style={{ width: trackWidth }}>
-            {events.map((ev, i) => {
-              const result = results.get(ev.id);
-              const dies = result?.targets.some((t) => !t.survives) ?? false;
-              const next = events[i + 1];
-              const room = next ? (next.tSec - ev.tSec) * pxPerSec - 14 : 160;
+            {markers.map(({ event: ev, n, x, row, showName }) => {
+              const dies = results.get(ev.id)?.targets.some((t) => !t.survives) ?? false;
+              const desc = `#${n} · ${fmtTime(ev.tSec)} · ${ev.name} — ${[ev.kind, ev.damageType].filter(Boolean).join(", ")}${dies ? " · lethal" : ""}`;
               return (
-                <button
-                  key={ev.id}
-                  type="button"
-                  className={[styles.event, dies && styles.eventDies, ev.placeholder && styles.eventPlaceholder, ev.id === activeEventId && styles.eventActive]
-                    .filter(Boolean)
-                    .join(" ")}
-                  style={{ left: timeToX(ev.tSec, prepullSec, pxPerSec), color: KIND_FG[ev.kind] }}
-                  aria-pressed={ev.id === pinnedEventId}
-                  aria-label={`${fmtTime(ev.tSec)} ${ev.name}${dies ? " (lethal)" : ""}`}
-                  onMouseEnter={() => hoverEvent(ev.id)}
-                  onMouseLeave={() => hoverEvent(null)}
-                  onFocus={() => hoverEvent(ev.id)}
-                  onBlur={() => hoverEvent(null)}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    pinEvent(ev.id);
-                  }}
-                >
-                  <span className={styles.eventDot} />
-                  {room > 24 && (
-                    <span className={styles.eventName} style={{ maxWidth: room }}>
-                      {ev.name}
+                <Tooltip key={ev.id} text={desc} direction="s">
+                  <button
+                    type="button"
+                    className={[styles.event, dies && styles.eventDies, ev.placeholder && styles.eventPlaceholder, ev.id === activeEventId && styles.eventActive]
+                      .filter(Boolean)
+                      .join(" ")}
+                    style={{ left: x, top: 2 + row * MARKER_SIZE, color: KIND_FG[ev.kind] }}
+                    aria-pressed={ev.id === pinnedEventId}
+                    aria-label={desc}
+                    onMouseEnter={() => hoverEvent(ev.id)}
+                    onMouseLeave={() => hoverEvent(null)}
+                    onFocus={() => hoverEvent(ev.id)}
+                    onBlur={() => hoverEvent(null)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      pinEvent(ev.id);
+                    }}
+                  >
+                    <span className={`${styles.marker} ${MARKER_SHAPE[ev.kind]}`} style={{ width: MARKER_SIZE, height: MARKER_SIZE }}>
+                      <span className={styles.markerNum}>{n}</span>
                     </span>
-                  )}
-                </button>
+                    {showName && <span className={styles.eventName}>{ev.name}</span>}
+                  </button>
+                </Tooltip>
               );
             })}
           </div>
@@ -131,9 +170,9 @@ export function Timeline({ results }: { results: Map<string, HitResult> }) {
           />
         ))}
 
-        {/* guides */}
+        {/* guides: one per damaging event, plus the active one if it was picked from the table */}
         <div className={styles.guides} style={{ left: LABEL_W, width: trackWidth }}>
-          {events
+          {timeline.events
             .filter((ev) => results.get(ev.id)?.hasDamage || ev.id === activeEventId)
             .map((ev) => {
               const dies = results.get(ev.id)?.targets.some((t) => !t.survives);

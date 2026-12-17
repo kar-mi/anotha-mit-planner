@@ -17,7 +17,7 @@ import { SkillChip, SkillPalette, type PaletteDragData } from "./components/Skil
 import { SkillCatalogButton } from "./components/SkillCatalog.tsx";
 import { Timeline } from "./components/Timeline/Timeline.tsx";
 import type { LaneDropData, PlacementDragData } from "./components/Timeline/Lane.tsx";
-import { snap, xToTime } from "./components/Timeline/layout.ts";
+import { gridStep, snapTo, xToTime } from "./components/Timeline/layout.ts";
 import { isTargeted } from "./lib/format.ts";
 import { newPlacementId, usePlanStore } from "./state/planStore.ts";
 
@@ -109,7 +109,7 @@ export function App() {
     const rect = active.rect.current.translated;
     if (!data || !lane || !over || !rect || !s.plan) return;
 
-    const tSec = snap(xToTime(rect.left - over.rect.left, s.plan.settings.prepullSec, s.pxPerSec));
+    const tSec = snapTo(xToTime(rect.left - over.rect.left, s.plan.settings.prepullSec, s.pxPerSec), gridStep(s.pxPerSec));
 
     if (data.type === "skill") {
       const skill = CATALOG.byId.get(data.skillId);

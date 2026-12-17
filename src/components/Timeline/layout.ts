@@ -7,8 +7,19 @@ export const EVENT_LANE_H = 40;
 export const timeToX = (t: number, prepullSec: number, pxPerSec: number) => (t + prepullSec) * pxPerSec;
 export const xToTime = (x: number, prepullSec: number, pxPerSec: number) => x / pxPerSec - prepullSec;
 
-/** Snap to 0.1s. */
+/** Round to 0.1s (the finest timing the planner stores). */
 export const snap = (t: number) => Math.round(t * 10) / 10;
+
+/** Grid / snap resolution for a zoom level: the finest step whose lines are at least ~6px apart. */
+export function gridStep(pxPerSec: number): number {
+  return [0.5, 1, 2, 5].find((s) => s * pxPerSec >= 6) ?? 5;
+}
+
+/** Snap `t` to the nearest multiple of `step` (or below it with `mode: "floor"`). */
+export function snapTo(t: number, step: number, mode: "round" | "floor" = "round"): number {
+  const n = mode === "floor" ? Math.floor(t / step + 1e-9) : Math.round(t / step);
+  return snap(n * step);
+}
 
 /** Pick a tick step so labels are at least ~70px apart. */
 export function tickStep(pxPerSec: number): number {

@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
-import { Button, Dialog, SegmentedControl, Stack, Text, TextInput } from "@primer/react";
-import { BookIcon, SearchIcon } from "@primer/octicons-react";
+import { ActionList, ActionMenu, Button, Dialog, Flash, SegmentedControl, Stack, Text, TextInput } from "@primer/react";
+import { BookIcon, PlusIcon, SearchIcon } from "@primer/octicons-react";
 import { ROLES } from "../../shared/schema.ts";
-import type { Role, Skill } from "../../shared/types.ts";
+import type { PartyMember, Role, Skill } from "../../shared/types.ts";
+import { JOB_INFO } from "../../data/jobs/index.ts";
+import { KEYBOARD_LEAD_SEC, usePlanStore } from "../state/planStore.ts";
 import { abbrev, effectSummary } from "../lib/format.ts";
 import { type CatalogEntry, searchCatalog } from "../lib/skillSearch.ts";
 import { gameTooltip } from "../lib/skillTooltips.ts";
@@ -28,7 +30,101 @@ function recastLine(skill: Skill): string {
   return [recast, skill.charges ? `${skill.charges} charges` : "", `Lv ${skill.minLevel}`].filter(Boolean).join(" · ");
 }
 
-function SkillDetails({ entry }: { entry: CatalogEntry }) {
+/** Party members whose job can use this catalog entry. */
+function membersFor(entry: CatalogEntry, party: readonly PartyMember[]): PartyMember[] {
+  return party.filter((m) => entry.jobs.includes(m.job));
+}
+
+function place(skillId: string, slot: number) {
+  const s = usePlanStore.getState();
+  s.selectSlot(slot);
+  s.placeSkillAtCursor(skillId, slot);
+}
+
+/** Add the skill for a party member who has it, or offer to swap a slot to a job that does. */
+function AddToPlan({ entry, onDone }: { entry: CatalogEntry; onDone: () => void }) {
+  const party = usePlanStore((s) => s.plan?.party);
+  const level = usePlanStore((s) => s.timeline?.level ?? 100);
+  const pinned = usePlanStore((s) => s.timeline?.events.find((e) => e.id === s.pinnedEventId));
+  if (!party) return null;
+  const { skill } = entry;
+
+  if (skill.minLevel > level) {
+    return (
+      <Flash variant="warning" className={styles.add}>
+        Not available in this fight: it needs level {skill.minLevel}, and the fight is synced to level {level}.
+      </Flash>
+    );
+  }
+
+  const members = membersFor(entry, party);
+  const where = pinned ? `${KEYBOARD_LEAD_SEC}s before ${pinned.name} (pinned)` : "at 0:00 (pin a boss ability to place it there)";
+
+  if (members.length > 0) {
+    return (
+      <div className={styles.add}>
+        <Text as="div" size="small" weight="semibold">
+          Add to plan
+        </Text>
+        <Text as="div" size="small" className="fgColor-muted">
+          Places it {where}.
+        </Text>
+        <Stack direction="horizontal" gap="condensed" wrap="wrap">
+          {members.map((m) => (
+            <Button
+              key={m.slot}
+              size="small"
+              leadingVisual={PlusIcon}
+              onClick={() => {
+                place(skill.id, m.slot);
+                onDone();
+              }}
+            >
+              Add for {m.slot + 1}. {m.job}
+            </Button>
+          ))}
+        </Stack>
+      </div>
+    );
+  }
+
+  const jobNames = entry.role ? `${ROLE_LABELS[entry.role].replace(/s$/, "").toLowerCase()} (${entry.jobs.join(", ")})` : JOB_INFO[entry.jobs[0]!].name;
+  return (
+    <div className={styles.add}>
+      <Flash variant="warning">
+        <Text size="small">
+          No {jobNames} in your party. Swap a slot to {entry.role ? "one of those jobs" : entry.jobs[0]} to use this skill.
+        </Text>
+      </Flash>
+      <Stack direction="horizontal" gap="condensed" wrap="wrap">
+        {entry.jobs.map((job) => (
+          <ActionMenu key={job}>
+            <ActionMenu.Button size="small">Swap a slot to {job}</ActionMenu.Button>
+            <ActionMenu.Overlay width="small">
+              <ActionList>
+                <ActionList.GroupHeading>Replace which slot?</ActionList.GroupHeading>
+                {party.map((m) => (
+                  <ActionList.Item
+                    key={m.slot}
+                    onSelect={() => {
+                      usePlanStore.getState().setJob(m.slot, job);
+                      place(skill.id, m.slot);
+                      onDone();
+                    }}
+                  >
+                    {m.slot + 1}. {JOB_INFO[m.job].name}
+                  </ActionList.Item>
+                ))}
+              </ActionList>
+            </ActionMenu.Overlay>
+          </ActionMenu>
+        ))}
+      </Stack>
+    </div>
+  );
+}
+
+function SkillDetails({ entry, onDone }: { entry: CatalogEntry; onDone: () => void }) {
   const { skill } = entry;
   const tooltip = gameTooltip(skill);
   return (
@@ -69,6 +165,7 @@ function SkillDetails({ entry }: { entry: CatalogEntry }) {
           {skill.note}
         </Text>
       )}
+      <AddToPlan entry={entry} onDone={onDone} />
     </div>
   );
 }
@@ -79,6 +176,8 @@ function SkillCatalogDialog({ onClose }: { onClose: () => void }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const results = useMemo(() => searchCatalog(query, role), [query, role]);
   const selected = results.find((e) => e.skill.id === selectedId) ?? results[0];
+  const partyJobs = usePlanStore((s) => s.plan?.party.map((m) => m.job).join(",") ?? "");
+  const inParty = (e: CatalogEntry) => e.jobs.some((j) => partyJobs.split(",").includes(j));
 
   return (
     <Dialog title="Skills catalog" onClose={onClose} width="xlarge" height="large">
@@ -113,7 +212,10 @@ function SkillCatalogDialog({ onClose }: { onClose: () => void }) {
                   onClick={() => setSelectedId(e.skill.id)}
                 >
                   <Icon skill={e.skill} size={24} />
-                  <span className={styles.name}>{e.skill.name}</span>
+                  <span className={styles.name}>
+                    {e.skill.name}
+                    {partyJobs && !inParty(e) && <span className={styles.missing}> · not in party</span>}
+                  </span>
                   <span className={styles.jobs}>{e.role ? ROLE_LABELS[e.role] : e.jobs.join(", ")}</span>
                 </button>
               </li>
@@ -121,7 +223,7 @@ function SkillCatalogDialog({ onClose }: { onClose: () => void }) {
           </ul>
           <div className={styles.pane}>
             {selected ? (
-              <SkillDetails entry={selected} />
+              <SkillDetails entry={selected} onDone={onClose} />
             ) : (
               <Text size="small" className="fgColor-muted">
                 No skills match.
