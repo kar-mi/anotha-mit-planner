@@ -17,7 +17,7 @@ const ROLE_NAME: Record<Role, string> = { tank: "Tanks", healer: "Healers", mele
 function JobMenu({ member, onPick }: { member: PartyMember; onPick: (job: Job) => void }) {
   return (
     <ActionMenu>
-      <ActionMenu.Button size="small" aria-label={`Slot ${member.slot + 1} job`}>
+      <ActionMenu.Button size="small" className={styles.jobBtn} aria-label={`Slot ${member.slot + 1} job`}>
         {member.job}
       </ActionMenu.Button>
       <ActionMenu.Overlay width="small" maxHeight="large">

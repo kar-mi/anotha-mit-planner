@@ -76,6 +76,12 @@
   font-weight: var(--base-text-weight-semibold);
 }
 
+/* Fixed width so WHM, SCH, PLD… line up regardless of letter widths. */
+.pp-jobBtn {
+  width: 4.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .pp-hp {
   width: 100%;
 }
