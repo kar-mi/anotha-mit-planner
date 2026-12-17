@@ -4,9 +4,11 @@ import {
   type DragEndEvent, type DragStartEvent,
 } from "@dnd-kit/core";
 import { Banner, PageLayout, Spinner, Stack, Text } from "@primer/react";
+import { UnderlinePanels } from "@primer/react/experimental";
 import { computeTimeline, type HitResult } from "../shared/mitigation.ts";
 import type { Placement } from "../shared/types.ts";
 import { CATALOG } from "../data/jobs/index.ts";
+import { DamageTable } from "./components/DamageTable.tsx";
 import { EventDetails } from "./components/EventDetails.tsx";
 import { Header } from "./components/Header.tsx";
 import { PartyPanel } from "./components/PartyPanel.tsx";
@@ -59,6 +61,8 @@ export function App() {
     void usePlanStore.getState().loadIndex();
   }, []);
   useKeyboardShortcuts();
+
+  const [tab, setTab] = useState<"breakdown" | "table">("breakdown");
 
   const results = useMemo(() => {
     const map = new Map<string, HitResult>();
@@ -140,7 +144,24 @@ export function App() {
             {loading && <Spinner size="small" />}
             {index && index.categories.length === 0 && <Text>No timelines available yet.</Text>}
             <Timeline results={results} />
-            <EventDetails results={results} />
+            {timeline && plan && (
+              <UnderlinePanels
+                aria-label="Results"
+                value={tab}
+                onChange={({ value }) => setTab(value as "breakdown" | "table")}
+              >
+                <UnderlinePanels.Tab value="breakdown">Hit breakdown</UnderlinePanels.Tab>
+                <UnderlinePanels.Tab value="table" counter={[...results.values()].filter((r) => r.hasDamage).length}>
+                  Damage table
+                </UnderlinePanels.Tab>
+                <UnderlinePanels.Panel value="breakdown">
+                  <EventDetails results={results} />
+                </UnderlinePanels.Panel>
+                <UnderlinePanels.Panel value="table">
+                  <DamageTable results={results} />
+                </UnderlinePanels.Panel>
+              </UnderlinePanels>
+            )}
           </Stack>
         </PageLayout.Content>
       </PageLayout>

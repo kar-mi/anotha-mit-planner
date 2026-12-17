@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { validatePlacement, type Violation } from "../../shared/cooldowns.ts";
 import { PARTY_SIZE, PLAN_VERSION } from "../../shared/schema.ts";
-import type { Job, Placement, Plan, Timeline, TimelineIndex } from "../../shared/types.ts";
+import type { Job, Placement, Plan, PlanSettings, Timeline, TimelineIndex } from "../../shared/types.ts";
 import { CATALOG } from "../../data/jobs/index.ts";
 import { fetchTimeline, fetchTimelineIndex } from "../lib/timelineData.ts";
 
@@ -49,6 +49,8 @@ interface PlanState {
   selectSlot(slot: number): void;
   setJob(slot: number, job: Job): void;
   setMaxHp(slot: number, maxHp: number | undefined): void;
+  /** Update plan settings. Lowering prepull removes placements that fall before it. */
+  setSettings(patch: Partial<PlanSettings>): void;
   /** Add or move a placement; rejected (with a notice) if it causes violations. */
   upsertPlacement(p: Placement): Violation[];
   removePlacement(id: string): void;
@@ -147,6 +149,18 @@ export const usePlanStore = create<PlanState>()((set, get) => {
           return maxHp === undefined ? rest : { ...rest, maxHp };
         }),
       });
+    },
+
+    setSettings(patch) {
+      const { plan } = get();
+      if (!plan) return;
+      const settings = { ...plan.settings, ...patch };
+      const kept = plan.placements.filter((p) => p.tSec >= -settings.prepullSec);
+      const dropped = plan.placements.length - kept.length;
+      commit({ ...plan, settings, placements: kept });
+      if (dropped > 0) {
+        set({ notice: { variant: "info", title: `Removed ${dropped} skill(s) placed before the new prepull`, lines: [] } });
+      }
     },
 
     upsertPlacement(p) {
