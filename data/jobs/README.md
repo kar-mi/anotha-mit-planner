@@ -21,6 +21,6 @@ Every skill is checked against `SkillSchema` in `shared/schema.ts`, by `bun run 
 - **Resource costs:** gauge, Aetherflow, Addersgall and MP (Sheltron, TBN, Sacred Soil, Kerachole…). Each skill's `note` mentions these.
 - **Stacking rules:** Troubadour, Tactician and Shield Samba don't stack with each other. This isn't enforced yet.
 - **Bonuses and scaling:** Intervention's Rampart bonus, Shake It Off's per-buff bonus, and Panhaima/Haima stack refreshes are simplified.
-- **Shared cooldowns:** Bloodwhetting/Nascent Flash and Kerachole/Taurochole share a cooldown. This is noted on the skill but not enforced yet.
+- **Shared cooldowns:** Bloodwhetting/Nascent Flash share a cooldown, and this is enforced through `cooldownGroup`. Kerachole/Taurochole share one too, but that isn't enforced because their cooldowns differ.
 
 The values were written from game knowledge and haven't been checked against a patch-note source. Check them against the in-game tooltips before relying on exact numbers.

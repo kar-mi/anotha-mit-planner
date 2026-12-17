@@ -2,6 +2,7 @@
  * Job metadata and skill tables (Dawntrail 7.x, level 100 values).
  * Only mitigation, shields, max-HP buffs and invulns are modelled; heals and regens are not.
  */
+import { JOB_ROLE, type SkillCatalog } from "../../shared/jobs.ts";
 import { JOBS } from "../../shared/schema.ts";
 import type { Job, Role, Skill } from "../../shared/types.ts";
 import { addle, feint, rampart, reprisal } from "./roleActions.ts";
@@ -15,29 +16,17 @@ export interface JobInfo {
   role: Role;
 }
 
-export const JOB_INFO: Record<Job, JobInfo> = {
-  PLD: { job: "PLD", name: "Paladin", role: "tank" },
-  WAR: { job: "WAR", name: "Warrior", role: "tank" },
-  DRK: { job: "DRK", name: "Dark Knight", role: "tank" },
-  GNB: { job: "GNB", name: "Gunbreaker", role: "tank" },
-  WHM: { job: "WHM", name: "White Mage", role: "healer" },
-  SCH: { job: "SCH", name: "Scholar", role: "healer" },
-  AST: { job: "AST", name: "Astrologian", role: "healer" },
-  SGE: { job: "SGE", name: "Sage", role: "healer" },
-  MNK: { job: "MNK", name: "Monk", role: "melee" },
-  DRG: { job: "DRG", name: "Dragoon", role: "melee" },
-  NIN: { job: "NIN", name: "Ninja", role: "melee" },
-  SAM: { job: "SAM", name: "Samurai", role: "melee" },
-  RPR: { job: "RPR", name: "Reaper", role: "melee" },
-  VPR: { job: "VPR", name: "Viper", role: "melee" },
-  BRD: { job: "BRD", name: "Bard", role: "ranged" },
-  MCH: { job: "MCH", name: "Machinist", role: "ranged" },
-  DNC: { job: "DNC", name: "Dancer", role: "ranged" },
-  BLM: { job: "BLM", name: "Black Mage", role: "caster" },
-  SMN: { job: "SMN", name: "Summoner", role: "caster" },
-  RDM: { job: "RDM", name: "Red Mage", role: "caster" },
-  PCT: { job: "PCT", name: "Pictomancer", role: "caster" },
+const JOB_NAMES: Record<Job, string> = {
+  PLD: "Paladin", WAR: "Warrior", DRK: "Dark Knight", GNB: "Gunbreaker",
+  WHM: "White Mage", SCH: "Scholar", AST: "Astrologian", SGE: "Sage",
+  MNK: "Monk", DRG: "Dragoon", NIN: "Ninja", SAM: "Samurai", RPR: "Reaper", VPR: "Viper",
+  BRD: "Bard", MCH: "Machinist", DNC: "Dancer",
+  BLM: "Black Mage", SMN: "Summoner", RDM: "Red Mage", PCT: "Pictomancer",
 };
+
+export const JOB_INFO: Record<Job, JobInfo> = Object.fromEntries(
+  JOBS.map((job) => [job, { job, name: JOB_NAMES[job], role: JOB_ROLE[job] }]),
+) as Record<Job, JobInfo>;
 
 const ROLE_ACTIONS: Record<Role, Skill[]> = {
   tank: [rampart, reprisal],
@@ -70,5 +59,11 @@ export function skillsFor(job: Job, level = 100): Skill[] {
 export function canUse(job: Job, skillId: string): boolean {
   return SKILLS_BY_JOB[job].some((s) => s.id === skillId);
 }
+
+/** The catalog the shared engine consumes. */
+export const CATALOG: SkillCatalog = {
+  byId: SKILLS_BY_ID,
+  forJob: (job) => SKILLS_BY_JOB[job],
+};
 
 export { ROLE_ACTIONS, JOB_SKILLS };

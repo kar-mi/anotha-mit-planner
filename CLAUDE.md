@@ -14,7 +14,7 @@ FFXIV raid mitigation planner. A fully static React + GitHub Primer SPA, built w
 
 ## Layout
 - `src/`: React SPA. `index.html` is the Bun HTML entrypoint, and `main.tsx` mounts Primer `ThemeProvider` + `BaseStyles`.
-- `shared/`: pure TypeScript domain logic. It has no DOM access. `schema.ts` holds the zod schemas, the source of truth for timeline, skill and plan shapes; `types.ts` infers the types from them.
+- `shared/`: pure TypeScript domain logic. It has no DOM access. `schema.ts` holds the zod schemas, the source of truth for timeline, skill and plan shapes; `types.ts` infers the types from them. `mitigation.ts` is the damage engine (`computeTimeline`, `computeHit`). `cooldowns.ts` handles placement validation and charge simulation. `jobs.ts` holds roles, default HP and the `SkillCatalog` interface; `data/jobs` supplies the implementation as `CATALOG`, and `shared/` never imports `data/`.
 - `data/timelines/`: static fight timeline JSON, generated offline by the external FFLogs scripts and committed. Copied to `dist/data/timelines/` at build time.
 - `data/jobs/`: job skill tables for 7.x, level 100 (bundled). See `data/jobs/README.md` for what is and isn't modelled.
 - `scripts/`: dev, build and preview tooling.

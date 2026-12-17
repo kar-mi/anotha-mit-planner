@@ -62,7 +62,7 @@ export const SGE: Skill[] = [
   {
     id: "kerachole", job: "SGE", name: "Kerachole", cooldownSec: 30, minLevel: 50,
     effects: [mit(0.1, 15, "party")],
-    note: "Costs 1 Addersgall. Shares a cooldown with Taurochole.",
+    note: "Costs 1 Addersgall. Shares a recast with Taurochole (not enforced).",
   },
   {
     id: "taurochole", job: "SGE", name: "Taurochole", cooldownSec: 45, minLevel: 62,

@@ -48,11 +48,13 @@ export const WAR: Skill[] = [
   {
     id: "bloodwhetting", job: "WAR", name: "Bloodwhetting", cooldownSec: 25, minLevel: 82,
     effects: [mit(0.1, 8, "self"), mit(0.1, 4, "self"), shieldPotency(400, 20, "self")],
+    cooldownGroup: "bloodwhetting",
     note: "Shares a cooldown with Nascent Flash.",
   },
   {
     id: "nascent-flash", job: "WAR", name: "Nascent Flash", cooldownSec: 25, minLevel: 76,
     effects: [mit(0.1, 8, "target"), mit(0.1, 4, "target"), shieldPotency(400, 20, "target")],
+    cooldownGroup: "bloodwhetting",
     note: "Shares a cooldown with Bloodwhetting.",
   },
   {

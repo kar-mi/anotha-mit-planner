@@ -148,6 +148,8 @@ export const SkillSchema = z.object({
   charges: z.number().int().min(2).optional(),
   minLevel: z.number().int().min(1).max(100),
   effects: z.array(EffectSchema).min(1),
+  /** Skills with the same group share one recast timer (e.g. Bloodwhetting / Nascent Flash). */
+  cooldownGroup: slug.optional(),
   /** Modelling caveats shown in the UI (gauge costs, prerequisites, simplifications). */
   note: z.string().optional(),
 });
