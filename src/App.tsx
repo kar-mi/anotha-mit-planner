@@ -14,6 +14,7 @@ import { Header } from "./components/Header.tsx";
 import { OPEN_SHORTCUTS_EVENT } from "./components/ShortcutsDialog.tsx";
 import { PartyPanel } from "./components/PartyPanel.tsx";
 import { SkillChip, SkillPalette, type PaletteDragData } from "./components/SkillPalette.tsx";
+import { SkillCatalogButton } from "./components/SkillCatalog.tsx";
 import { Timeline } from "./components/Timeline/Timeline.tsx";
 import type { LaneDropData, PlacementDragData } from "./components/Timeline/Lane.tsx";
 import { snap, xToTime } from "./components/Timeline/layout.ts";
@@ -140,6 +141,7 @@ export function App() {
           <Stack gap="spacious">
             <PartyPanel />
             <SkillPalette />
+            <SkillCatalogButton />
           </Stack>
         </PageLayout.Pane>
 
