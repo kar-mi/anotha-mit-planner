@@ -1,0 +1,66 @@
+.panel {
+  padding: var(--base-size-12);
+  border: var(--borderWidth-thin) solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+  background-color: var(--bgColor-default);
+  min-height: 8rem;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body-size-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--base-size-4) var(--base-size-8);
+  border-bottom: var(--borderWidth-thin) solid var(--borderColor-muted);
+  text-align: right;
+  vertical-align: top;
+}
+
+.table th:first-child,
+.table td:first-child,
+.table .left {
+  text-align: left;
+}
+
+.table th {
+  color: var(--fgColor-muted);
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.dead td {
+  background-color: var(--bgColor-danger-muted);
+}
+
+.sources {
+  color: var(--fgColor-muted);
+}
+
+.hpBar {
+  display: inline-block;
+  width: 4rem;
+  height: 6px;
+  margin-right: var(--base-size-6);
+  border-radius: var(--borderRadius-full);
+  background-color: var(--bgColor-neutral-muted);
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.hpFill {
+  display: block;
+  height: 100%;
+  background-color: var(--bgColor-success-emphasis);
+}
+
+.hpLow {
+  background-color: var(--bgColor-attention-emphasis);
+}
+
+.hpDead {
+  background-color: var(--bgColor-danger-emphasis);
+}

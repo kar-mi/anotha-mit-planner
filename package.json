@@ -13,13 +13,15 @@
     "import-timeline": "bun scripts/import-phase-timeline.ts"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
     "@primer/octicons-react": "^19.43.1",
     "@primer/primitives": "^11.10.1",
     "@primer/react": "^38.49.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-is": "^19.3.1",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",

@@ -1,0 +1,83 @@
+import { ActionList, ActionMenu, Heading, Stack, Text, TextInput } from "@primer/react";
+import { DEFAULT_MAX_HP } from "../../shared/jobs.ts";
+import { JOBS } from "../../shared/schema.ts";
+import type { PartyMember, Role } from "../../shared/types.ts";
+import { JOB_INFO } from "../../data/jobs/index.ts";
+import { ROLE_BG } from "../lib/colors.ts";
+import { fmtNum } from "../lib/format.ts";
+import { usePlanStore } from "../state/planStore.ts";
+import styles from "./PartyPanel.module.css";
+
+const ROLE_ORDER: Role[] = ["tank", "healer", "melee", "ranged", "caster"];
+const ROLE_NAME: Record<Role, string> = { tank: "Tanks", healer: "Healers", melee: "Melee", ranged: "Physical ranged", caster: "Casters" };
+
+function MemberRow({ member, selected }: { member: PartyMember; selected: boolean }) {
+  const { selectSlot, setJob, setMaxHp } = usePlanStore.getState();
+  const info = JOB_INFO[member.job];
+
+  return (
+    <li
+      className={`${styles.row} ${selected ? styles.selected : ""}`}
+      onClick={() => selectSlot(member.slot)}
+      aria-current={selected ? "true" : undefined}
+    >
+      <span className={styles.swatch} style={{ background: ROLE_BG[info.role] }} />
+      <ActionMenu>
+        <ActionMenu.Button size="small" aria-label={`Slot ${member.slot + 1} job`}>
+          {member.slot + 1}. {member.job}
+        </ActionMenu.Button>
+        <ActionMenu.Overlay width="small" maxHeight="large">
+          <ActionList selectionVariant="single">
+            {ROLE_ORDER.map((role) => (
+              <ActionList.Group key={role}>
+                <ActionList.GroupHeading>{ROLE_NAME[role]}</ActionList.GroupHeading>
+                {JOBS.filter((j) => JOB_INFO[j].role === role).map((job) => (
+                  <ActionList.Item key={job} selected={job === member.job} onSelect={() => setJob(member.slot, job)}>
+                    {JOB_INFO[job].name}
+                  </ActionList.Item>
+                ))}
+              </ActionList.Group>
+            ))}
+          </ActionList>
+        </ActionMenu.Overlay>
+      </ActionMenu>
+      <TextInput
+        className={styles.hp}
+        size="small"
+        inputMode="numeric"
+        aria-label={`Slot ${member.slot + 1} max HP`}
+        placeholder={`~${fmtNum(DEFAULT_MAX_HP[info.role])}`}
+        value={member.maxHp?.toString() ?? ""}
+        onClick={(e) => e.stopPropagation()}
+        onChange={(e) => {
+          const n = Number(e.target.value.replace(/[^0-9]/g, ""));
+          setMaxHp(member.slot, n > 0 ? n : undefined);
+        }}
+      />
+    </li>
+  );
+}
+
+export function PartyPanel() {
+  const party = usePlanStore((s) => s.plan?.party);
+  const selectedSlot = usePlanStore((s) => s.selectedSlot);
+  if (!party) return null;
+
+  return (
+    <Stack gap="condensed">
+      <Stack direction="horizontal" justify="space-between" align="baseline">
+        <Heading as="h2" variant="small">
+          Party
+        </Heading>
+        <Text size="small" className="fgColor-muted">
+          Max HP (blank = estimate)
+        </Text>
+      </Stack>
+      <ul className={styles.list}>
+        {party.map((m) => (
+          <MemberRow key={m.slot} member={m} selected={m.slot === selectedSlot} />
+        ))}
+      </ul>
+    </Stack>
+  );
+}

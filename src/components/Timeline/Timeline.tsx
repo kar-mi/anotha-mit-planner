@@ -1,0 +1,149 @@
+import { useEffect, useMemo, useRef } from "react";
+import { validatePlan } from "../../../shared/cooldowns.ts";
+import type { HitResult } from "../../../shared/mitigation.ts";
+import { CATALOG } from "../../../data/jobs/index.ts";
+import { KIND_FG } from "../../lib/colors.ts";
+import { fmtTime } from "../../lib/format.ts";
+import { usePlanStore } from "../../state/planStore.ts";
+import { Lane } from "./Lane.tsx";
+import { EVENT_LANE_H, LABEL_W, tickStep, timeToX, xToTime } from "./layout.ts";
+import styles from "./Timeline.module.css";
+
+export function Timeline({ results }: { results: Map<string, HitResult> }) {
+  const timeline = usePlanStore((s) => s.timeline);
+  const plan = usePlanStore((s) => s.plan);
+  const pxPerSec = usePlanStore((s) => s.pxPerSec);
+  const selectedSlot = usePlanStore((s) => s.selectedSlot);
+  const selectedPlacementId = usePlanStore((s) => s.selectedPlacementId);
+  const activeEventId = usePlanStore((s) => s.hoveredEventId ?? s.pinnedEventId);
+  const pinnedEventId = usePlanStore((s) => s.pinnedEventId);
+  const { hoverEvent, pinEvent, setZoom, selectPlacement } = usePlanStore.getState();
+  const scroller = useRef<HTMLDivElement>(null);
+
+  const violations = useMemo(() => {
+    const map = new Map<string, string[]>();
+    if (!plan || !timeline) return map;
+    for (const v of validatePlan({ plan, timeline, catalog: CATALOG })) {
+      map.set(v.placementId, [...(map.get(v.placementId) ?? []), v.message]);
+    }
+    return map;
+  }, [plan, timeline]);
+
+  // Ctrl/Cmd + wheel zooms around the pointer (non-passive listener so we can preventDefault).
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || !plan) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const { pxPerSec: px } = usePlanStore.getState();
+      const pointerX = e.clientX - el.getBoundingClientRect().left - LABEL_W;
+      const t = xToTime(el.scrollLeft + pointerX, plan.settings.prepullSec, px);
+      setZoom(px * (e.deltaY < 0 ? 1.15 : 1 / 1.15));
+      const next = usePlanStore.getState().pxPerSec;
+      el.scrollLeft = timeToX(t, plan.settings.prepullSec, next) - pointerX;
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [plan, setZoom]);
+
+  if (!timeline || !plan) return null;
+  const { prepullSec } = plan.settings;
+  const trackWidth = timeToX(timeline.durationSec, prepullSec, pxPerSec) + 40;
+  const step = tickStep(pxPerSec);
+  const ticks: number[] = [];
+  for (let t = Math.ceil(-prepullSec / step) * step; t <= timeline.durationSec; t += step) ticks.push(t);
+  const events = timeline.events;
+
+  return (
+    <div ref={scroller} className={styles.scroller} onClick={() => selectPlacement(null)}>
+      <div className={styles.grid} style={{ width: LABEL_W + trackWidth }}>
+        {/* ruler */}
+        <div className={`${styles.row} ${styles.rulerRow}`} style={{ height: 22 }}>
+          <div className={styles.label} style={{ width: LABEL_W }}>
+            Time
+          </div>
+          <div className={styles.track} style={{ width: trackWidth }}>
+            {ticks.map((t) => (
+              <span key={t} className={`${styles.tick} ${t === 0 ? styles.tickZero : ""}`} style={{ left: timeToX(t, prepullSec, pxPerSec) }}>
+                {fmtTime(t, 0)}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* boss events */}
+        <div className={styles.row} style={{ height: EVENT_LANE_H }}>
+          <div className={styles.label} style={{ width: LABEL_W }}>
+            {timeline.boss}
+          </div>
+          <div className={styles.track} style={{ width: trackWidth }}>
+            {events.map((ev, i) => {
+              const result = results.get(ev.id);
+              const dies = result?.targets.some((t) => !t.survives) ?? false;
+              const next = events[i + 1];
+              const room = next ? (next.tSec - ev.tSec) * pxPerSec - 14 : 160;
+              return (
+                <button
+                  key={ev.id}
+                  type="button"
+                  className={[styles.event, dies && styles.eventDies, ev.placeholder && styles.eventPlaceholder, ev.id === activeEventId && styles.eventActive]
+                    .filter(Boolean)
+                    .join(" ")}
+                  style={{ left: timeToX(ev.tSec, prepullSec, pxPerSec), color: KIND_FG[ev.kind] }}
+                  aria-pressed={ev.id === pinnedEventId}
+                  aria-label={`${fmtTime(ev.tSec)} ${ev.name}${dies ? " (lethal)" : ""}`}
+                  onMouseEnter={() => hoverEvent(ev.id)}
+                  onMouseLeave={() => hoverEvent(null)}
+                  onFocus={() => hoverEvent(ev.id)}
+                  onBlur={() => hoverEvent(null)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    pinEvent(ev.id);
+                  }}
+                >
+                  <span className={styles.eventDot} />
+                  {room > 24 && (
+                    <span className={styles.eventName} style={{ maxWidth: room }}>
+                      {ev.name}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* party lanes */}
+        {plan.party.map((m) => (
+          <Lane
+            key={m.slot}
+            member={m}
+            plan={plan}
+            trackWidth={trackWidth}
+            pxPerSec={pxPerSec}
+            selected={m.slot === selectedSlot}
+            violations={violations}
+            selectedPlacementId={selectedPlacementId}
+          />
+        ))}
+
+        {/* guides */}
+        <div className={styles.guides} style={{ left: LABEL_W, width: trackWidth }}>
+          {events
+            .filter((ev) => results.get(ev.id)?.hasDamage || ev.id === activeEventId)
+            .map((ev) => {
+              const dies = results.get(ev.id)?.targets.some((t) => !t.survives);
+              return (
+                <span
+                  key={ev.id}
+                  className={[styles.guide, dies && styles.guideDies, ev.id === activeEventId && styles.guideActive].filter(Boolean).join(" ")}
+                  style={{ left: timeToX(ev.tSec, prepullSec, pxPerSec) }}
+                />
+              );
+            })}
+        </div>
+      </div>
+    </div>
+  );
+}

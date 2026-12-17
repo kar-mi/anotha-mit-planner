@@ -1,47 +1,151 @@
-import { useEffect, useState } from "react";
-import { Banner, Heading, PageLayout, Stack, Text } from "@primer/react";
-import { TimelineIndexSchema } from "../shared/schema.ts";
-import type { TimelineIndex } from "../shared/types.ts";
-import { assetUrl } from "./lib/basePath.ts";
+import { useEffect, useMemo, useState } from "react";
+import {
+  DndContext, DragOverlay, PointerSensor, KeyboardSensor, useSensor, useSensors,
+  type DragEndEvent, type DragStartEvent,
+} from "@dnd-kit/core";
+import { Banner, PageLayout, Spinner, Stack, Text } from "@primer/react";
+import { computeTimeline, type HitResult } from "../shared/mitigation.ts";
+import type { Placement } from "../shared/types.ts";
+import { CATALOG } from "../data/jobs/index.ts";
+import { EventDetails } from "./components/EventDetails.tsx";
+import { Header } from "./components/Header.tsx";
+import { PartyPanel } from "./components/PartyPanel.tsx";
+import { SkillChip, SkillPalette, type PaletteDragData } from "./components/SkillPalette.tsx";
+import { Timeline } from "./components/Timeline/Timeline.tsx";
+import type { LaneDropData, PlacementDragData } from "./components/Timeline/Lane.tsx";
+import { snap, xToTime } from "./components/Timeline/layout.ts";
+import { isTargeted } from "./lib/format.ts";
+import { newPlacementId, usePlanStore } from "./state/planStore.ts";
+
+type DragData = PaletteDragData | PlacementDragData;
+
+function useKeyboardShortcuts() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, [contenteditable='true']")) return;
+      const s = usePlanStore.getState();
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) s.redo();
+        else s.undo();
+      } else if (mod && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        s.redo();
+      } else if ((e.key === "Delete" || e.key === "Backspace") && s.selectedPlacementId) {
+        e.preventDefault();
+        s.removePlacement(s.selectedPlacementId);
+      } else if (e.key === "Escape") {
+        s.selectPlacement(null);
+        s.pinEvent(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+}
 
 export function App() {
-  const [index, setIndex] = useState<TimelineIndex | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const timeline = usePlanStore((s) => s.timeline);
+  const plan = usePlanStore((s) => s.plan);
+  const error = usePlanStore((s) => s.error);
+  const loading = usePlanStore((s) => s.loading);
+  const index = usePlanStore((s) => s.index);
+  const notice = usePlanStore((s) => s.notice);
+  const [dragSkillId, setDragSkillId] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch(assetUrl("data/timelines/index.json"))
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then((json) => setIndex(TimelineIndexSchema.parse(json)))
-      .catch((err: unknown) => setError(String(err)));
+    void usePlanStore.getState().loadIndex();
   }, []);
+  useKeyboardShortcuts();
+
+  const results = useMemo(() => {
+    const map = new Map<string, HitResult>();
+    if (timeline && plan) for (const r of computeTimeline(timeline, plan, CATALOG)) map.set(r.event.id, r);
+    return map;
+  }, [timeline, plan]);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor),
+  );
+
+  const onDragStart = (e: DragStartEvent) => {
+    const data = e.active.data.current as DragData | undefined;
+    setDragSkillId(data?.type === "skill" ? data.skillId : null);
+  };
+
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    setDragSkillId(null);
+    const s = usePlanStore.getState();
+    const data = active.data.current as DragData | undefined;
+    const lane = over?.data.current as LaneDropData | undefined;
+    const rect = active.rect.current.translated;
+    if (!data || !lane || !over || !rect || !s.plan) return;
+
+    const tSec = snap(xToTime(rect.left - over.rect.left, s.plan.settings.prepullSec, s.pxPerSec));
+
+    if (data.type === "skill") {
+      const skill = CATALOG.byId.get(data.skillId);
+      if (!skill) return;
+      const placement: Placement = { id: newPlacementId(), slot: data.casterSlot, skillId: skill.id, tSec };
+      if (isTargeted(skill) && lane.slot !== data.casterSlot) placement.targetSlot = lane.slot;
+      s.upsertPlacement(placement);
+    } else {
+      const existing = s.plan.placements.find((p) => p.id === data.placementId);
+      const skill = existing && CATALOG.byId.get(existing.skillId);
+      if (!existing || !skill) return;
+      const moved: Placement = { ...existing, tSec };
+      // Dropping a targeted skill on another member's lane retargets it; within the caster's lane it keeps its target.
+      if (isTargeted(skill) && lane.slot !== existing.slot) moved.targetSlot = lane.slot;
+      s.upsertPlacement(moved);
+    }
+  };
+
+  const dragSkill = dragSkillId ? CATALOG.byId.get(dragSkillId) : undefined;
 
   return (
-    <PageLayout>
-      <PageLayout.Header>
-        <Heading as="h1">Mitigation Planner</Heading>
-      </PageLayout.Header>
-      <PageLayout.Content>
-        <Stack gap="normal">
-          <Text as="p">Plan raid mitigation cooldowns against fight timelines.</Text>
-          {error && <Banner variant="critical" title="Could not load timelines" description={error} />}
-          {index && index.categories.length === 0 && <Text as="p">No timelines yet.</Text>}
-          {index?.categories.map((cat) => (
-            <section key={cat.id}>
-              <Heading as="h2" variant="small">
-                {cat.name}
-              </Heading>
-              <ul>
-                {cat.timelines.map((t) => (
-                  <li key={t.id}>{t.name}</li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </Stack>
-      </PageLayout.Content>
-    </PageLayout>
+    <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragSkillId(null)}>
+      <PageLayout containerWidth="full" padding="normal">
+        <PageLayout.Header>
+          <Header />
+        </PageLayout.Header>
+
+        <PageLayout.Pane position="start" width="medium" aria-label="Party and skills">
+          <Stack gap="spacious">
+            <PartyPanel />
+            <SkillPalette />
+          </Stack>
+        </PageLayout.Pane>
+
+        <PageLayout.Content width="full">
+          <Stack gap="normal">
+            {error && <Banner variant="critical" title="Something went wrong" description={error} />}
+            {notice && (
+              <Banner
+                variant={notice.variant}
+                title={notice.title}
+                description={notice.lines.length > 0 ? notice.lines.join(" · ") : undefined}
+                onDismiss={() => usePlanStore.getState().setNotice(null)}
+              />
+            )}
+            {timeline?.events.some((e) => e.placeholder) && (
+              <Banner
+                variant="warning"
+                title="Placeholder damage"
+                description="This timeline's damage values are stand-ins, not real fight data. Mitigation timing works, but the HP numbers are only illustrative."
+              />
+            )}
+            {loading && <Spinner size="small" />}
+            {index && index.categories.length === 0 && <Text>No timelines available yet.</Text>}
+            <Timeline results={results} />
+            <EventDetails results={results} />
+          </Stack>
+        </PageLayout.Content>
+      </PageLayout>
+
+      <DragOverlay dropAnimation={null}>{dragSkill ? <SkillChip skill={dragSkill} overlay /> : null}</DragOverlay>
+    </DndContext>
   );
 }
