@@ -1,6 +1,6 @@
 # anotha-mit-planner
 
-A modernized FFXIV mitigation planner, inspired by [moon-java/mitigation-planner](https://github.com/moon-java/mitigation-planner). It is a static site built with Bun, React and [GitHub Primer](https://primer.style), and hosted on GitHub Pages.
+A redesigned FFXIV mitigation planner, inspired by [moon-java/mitigation-planner](https://github.com/moon-java/mitigation-planner). It is a static site built with Bun, React and [GitHub Primer](https://primer.style), and hosted on GitHub Pages.
 
 ## Development
 ```sh
