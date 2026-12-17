@@ -13,3 +13,6 @@ bun run preview    # http://localhost:4173/anotha-mit-planner/
 
 ## Deployment
 `.github/workflows/pages.yml` typechecks, tests and builds on every push and pull request. It deploys `dist/` to GitHub Pages on pushes to `main`. To enable it, go to **Settings → Pages → Source** and select **GitHub Actions**.
+
+## Link
+https://kar-mi.github.io/anotha-mit-planner/
