@@ -55,12 +55,19 @@ export function App() {
   const loading = usePlanStore((s) => s.loading);
   const index = usePlanStore((s) => s.index);
   const notice = usePlanStore((s) => s.notice);
+  const showSharedBanner = usePlanStore((s) => s.source === "shared" && s.savedId === null);
   const [dragSkillId, setDragSkillId] = useState<string | null>(null);
 
-  useEffect(() => {
-    void usePlanStore.getState().loadIndex();
-  }, []);
   useKeyboardShortcuts();
+
+  // Success notices are confirmations only; clear them after a moment.
+  useEffect(() => {
+    if (notice?.variant !== "success") return;
+    const t = setTimeout(() => {
+      if (usePlanStore.getState().notice === notice) usePlanStore.getState().setNotice(null);
+    }, 4000);
+    return () => clearTimeout(t);
+  }, [notice]);
 
   const [tab, setTab] = useState<"breakdown" | "table">("breakdown");
 
@@ -132,6 +139,16 @@ export function App() {
                 title={notice.title}
                 description={notice.lines.length > 0 ? notice.lines.join(" · ") : undefined}
                 onDismiss={() => usePlanStore.getState().setNotice(null)}
+              />
+            )}
+            {showSharedBanner && (
+              <Banner
+                variant="info"
+                title="You're viewing a shared plan"
+                description="Edits stay in this browser's draft until you save it to My plans."
+                primaryAction={
+                  <Banner.PrimaryAction onClick={() => usePlanStore.getState().saveToLibrary()}>Save to my plans</Banner.PrimaryAction>
+                }
               />
             )}
             {timeline?.events.some((e) => e.placeholder) && (

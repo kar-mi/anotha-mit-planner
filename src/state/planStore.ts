@@ -4,6 +4,22 @@ import { PARTY_SIZE, PLAN_VERSION } from "../../shared/schema.ts";
 import type { Job, Placement, Plan, PlanSettings, Timeline, TimelineIndex } from "../../shared/types.ts";
 import { CATALOG } from "../../data/jobs/index.ts";
 import { fetchTimeline, fetchTimelineIndex } from "../lib/timelineData.ts";
+import { createPlanStorage, StorageError, type Draft, type PlanSource, type PlanStorage } from "../lib/storage.ts";
+import { decodePlan, ShareError } from "../../shared/share.ts";
+
+/** Side-effecting dependencies, swappable in tests. */
+export const storeDeps: {
+  storage: PlanStorage;
+  fetchTimeline: (id: string) => Promise<Timeline>;
+  fetchTimelineIndex: () => Promise<TimelineIndex>;
+} = { storage: createPlanStorage(), fetchTimeline, fetchTimelineIndex };
+
+export interface InitOptions {
+  /** `#p=` share code from the URL. */
+  shareCode?: string;
+  /** `#f=` fight id from the URL. */
+  fightId?: string;
+}
 
 export const DEFAULT_PARTY: Job[] = ["PLD", "WAR", "WHM", "SCH", "MNK", "DRG", "BRD", "BLM"];
 export const DEFAULT_SETTINGS = { prepullSec: 10, shieldPotencyToHp: 50 };
@@ -22,7 +38,7 @@ const HISTORY_LIMIT = 100;
 export const ZOOM = { min: 2, max: 40, default: 8 };
 
 export interface Notice {
-  variant: "critical" | "warning" | "info";
+  variant: "critical" | "warning" | "info" | "success";
   title: string;
   lines: string[];
 }
@@ -44,8 +60,30 @@ interface PlanState {
   past: Plan[];
   future: Plan[];
 
+  /** Library entry this plan is saved as, if any. */
+  savedId: string | null;
+  /** The plan as last saved/loaded; `plan !== savedPlan` means unsaved changes. */
+  savedPlan: Plan | null;
+  /** Where the current plan came from. */
+  source: PlanSource;
+
   loadIndex(): Promise<void>;
+  /** Startup: shared link > autosaved draft > `#f=` fight > first fight. */
+  init(opts?: InitOptions): Promise<void>;
+  /** Start a fresh plan for a fight (keeps the party and settings). */
   selectFight(id: string): Promise<void>;
+  /** Replace the current plan, loading its fight. Returns false on failure (with a notice). */
+  loadPlan(plan: Plan, opts: { savedId?: string | null; source: PlanSource; baseline?: Plan | null }): Promise<boolean>;
+  /** Open a `#p=` share code as an unsaved copy. */
+  openShareCode(code: string): Promise<boolean>;
+  openSaved(id: string): Promise<boolean>;
+  /** Blank plan for the current fight. */
+  newPlan(): void;
+  setPlanName(name: string): void;
+  /** Save to My plans (updates the linked entry unless `asCopy`). */
+  saveToLibrary(opts?: { asCopy?: boolean }): boolean;
+  /** Delete from My plans; unlinks the current plan if it was that entry. */
+  deleteSaved(id: string): void;
   selectSlot(slot: number): void;
   setJob(slot: number, job: Job): void;
   setMaxHp(slot: number, maxHp: number | undefined): void;
@@ -65,6 +103,54 @@ interface PlanState {
 }
 
 export const usePlanStore = create<PlanState>()((set, get) => {
+  const fail = (title: string, err?: unknown) => {
+    const lines = err === undefined ? [] : [err instanceof Error ? err.message : String(err)];
+    set({ notice: { variant: "critical", title, lines } });
+  };
+
+  /** Drop placements for skills that don't exist (any more) or the slot's job can't use. */
+  const sanitize = (plan: Plan): { plan: Plan; dropped: number } => {
+    const jobOf = new Map(plan.party.map((m) => [m.slot, m.job]));
+    const placements = plan.placements.filter((p) => {
+      const skill = CATALOG.byId.get(p.skillId);
+      const job = jobOf.get(p.slot);
+      return skill !== undefined && job !== undefined && CATALOG.forJob(job).includes(skill);
+    });
+    const dropped = plan.placements.length - placements.length;
+    return { plan: dropped ? { ...plan, placements } : plan, dropped };
+  };
+
+  const fresh = {
+    past: [] as Plan[],
+    future: [] as Plan[],
+    selectedPlacementId: null,
+    hoveredEventId: null,
+    pinnedEventId: null,
+  };
+
+  /** Open the autosaved draft if it fits, else the requested (or first) fight. */
+  const openFallback = async (draft: Draft | null, fightId?: string) => {
+    const { index } = get();
+    if (!index) return;
+    const known = (id: string) => index.categories.some((c) => c.timelines.some((t) => t.id === id));
+
+    if (draft && known(draft.plan.timelineId) && (!fightId || fightId === draft.plan.timelineId)) {
+      const saved = draft.savedId ? storeDeps.storage.get(draft.savedId) : undefined;
+      const savedId = saved ? saved.id : null;
+      // Unchanged since last save -> share identity so it doesn't show as modified.
+      const same = saved && JSON.stringify(saved.plan) === JSON.stringify(draft.plan);
+      const ok = await get().loadPlan(same ? saved.plan : draft.plan, {
+        savedId,
+        source: draft.source,
+        baseline: saved ? (same ? undefined : saved.plan) : null,
+      });
+      if (ok) return;
+    }
+
+    const fight = fightId && known(fightId) ? fightId : index.categories[0]?.timelines[0]?.id;
+    if (fight) await get().selectFight(fight);
+  };
+
   /** Replace the plan, recording history. */
   const commit = (next: Plan) => {
     const { plan, past } = get();
@@ -86,37 +172,152 @@ export const usePlanStore = create<PlanState>()((set, get) => {
     notice: null,
     past: [],
     future: [],
+    savedId: null,
+    savedPlan: null,
+    source: "new",
 
     async loadIndex() {
       try {
-        const index = await fetchTimelineIndex();
-        set({ index });
-        const first = index.categories[0]?.timelines[0];
-        if (first && !get().timeline) await get().selectFight(first.id);
+        set({ index: await storeDeps.fetchTimelineIndex() });
       } catch (err) {
-        set({ error: String(err) });
+        set({ error: `Couldn't load the fight list: ${String(err)}` });
       }
+    },
+
+    async init(opts = {}) {
+      await get().loadIndex();
+      if (!get().index) return;
+      const draft = storeDeps.storage.loadDraft();
+
+      if (opts.shareCode && (await get().openShareCode(opts.shareCode))) {
+        // Opening a link replaces the autosaved draft; keep unsaved work from it in My plans.
+        if (draft && draft.plan.placements.length > 0) {
+          const saved = draft.savedId ? storeDeps.storage.get(draft.savedId) : undefined;
+          if (!saved || JSON.stringify(saved.plan) !== JSON.stringify(draft.plan)) {
+            try {
+              const name = `${draft.plan.name ?? "Untitled plan"} (recovered draft)`;
+              storeDeps.storage.save({ ...draft.plan, name: name.slice(0, 100) });
+              set({ notice: { variant: "info", title: `Your previous unsaved plan was kept in My plans as "${name}"`, lines: [] } });
+            } catch {
+              // Best effort only.
+            }
+          }
+        }
+        return;
+      }
+      // A failed share link leaves an error notice; keep it visible over the fallback.
+      const shareFailure = opts.shareCode ? get().notice : null;
+      await openFallback(draft, opts.fightId);
+      if (shareFailure) set({ notice: shareFailure });
     },
 
     async selectFight(id) {
       set({ loading: true, error: null });
       try {
-        const timeline = await fetchTimeline(id);
-        set({
-          timeline,
-          plan: makeDefaultPlan(id, get().plan ?? undefined),
-          past: [],
-          future: [],
-          selectedPlacementId: null,
-          hoveredEventId: null,
-          pinnedEventId: null,
-          notice: null,
-        });
+        const timeline = await storeDeps.fetchTimeline(id);
+        const plan = makeDefaultPlan(id, get().plan ?? undefined);
+        set({ ...fresh, timeline, plan, savedId: null, savedPlan: null, source: "new", notice: null });
       } catch (err) {
-        set({ error: String(err) });
+        set({ error: `Couldn't load fight "${id}": ${String(err)}` });
       } finally {
         set({ loading: false });
       }
+    },
+
+    async loadPlan(input, { savedId = null, source, baseline }) {
+      const { index, timeline: current } = get();
+      if (index && !index.categories.some((c) => c.timelines.some((t) => t.id === input.timelineId))) {
+        fail(`This plan is for a fight that isn't available ("${input.timelineId}")`);
+        return false;
+      }
+      set({ loading: true });
+      try {
+        const timeline = current?.id === input.timelineId ? current : await storeDeps.fetchTimeline(input.timelineId);
+        const { plan, dropped } = sanitize(input);
+        set({
+          ...fresh,
+          timeline,
+          plan,
+          savedId,
+          // baseline undefined: the loaded plan itself is the saved state.
+          savedPlan: baseline === undefined ? (dropped ? input : plan) : baseline,
+          source,
+          error: null,
+          notice: dropped
+            ? { variant: "warning", title: `Removed ${dropped} skill(s) that aren't available for the party's jobs`, lines: [] }
+            : null,
+        });
+        return true;
+      } catch (err) {
+        fail("Couldn't open plan", err);
+        return false;
+      } finally {
+        set({ loading: false });
+      }
+    },
+
+    async openShareCode(code) {
+      try {
+        const plan = await decodePlan(code);
+        return await get().loadPlan(plan, { savedId: null, source: "shared", baseline: null });
+      } catch (err) {
+        fail("Couldn't open the shared plan", err instanceof ShareError ? err : String(err));
+        return false;
+      }
+    },
+
+    async openSaved(id) {
+      const saved = storeDeps.storage.get(id);
+      if (!saved) {
+        fail("That saved plan no longer exists");
+        return false;
+      }
+      return get().loadPlan(saved.plan, { savedId: saved.id, source: "saved" });
+    },
+
+    newPlan() {
+      const { plan, timeline } = get();
+      if (!timeline) return;
+      const next = makeDefaultPlan(timeline.id, plan ?? undefined);
+      set({ ...fresh, plan: next, savedId: null, savedPlan: null, source: "new", notice: null });
+    },
+
+    setPlanName(name) {
+      const { plan } = get();
+      const trimmed = name.trim().slice(0, 100);
+      if (!plan || (plan.name ?? "") === trimmed) return;
+      const { name: _old, ...rest } = plan;
+      commit(trimmed ? { ...rest, name: trimmed } : rest);
+    },
+
+    saveToLibrary({ asCopy = false } = {}) {
+      const { plan, timeline, savedId } = get();
+      if (!plan) return false;
+      const toSave = plan.name ? plan : { ...plan, name: `${timeline?.name ?? "Untitled"} plan` };
+      try {
+        const entry = storeDeps.storage.save(toSave, asCopy ? undefined : (savedId ?? undefined));
+        if (toSave !== plan) commit(toSave);
+        set({
+          savedId: entry.id,
+          savedPlan: toSave,
+          source: "saved",
+          notice: { variant: "success", title: `Saved "${entry.name}" to My plans`, lines: [] },
+        });
+        return true;
+      } catch (err) {
+        fail("Couldn't save the plan", err instanceof StorageError ? err : String(err));
+        return false;
+      }
+    },
+
+    deleteSaved(id) {
+      try {
+        storeDeps.storage.remove(id);
+      } catch (err) {
+        fail("Couldn't delete the plan", err);
+        return;
+      }
+      if (get().savedId === id) set({ savedId: null, savedPlan: null, source: "new" });
     },
 
     selectSlot(slot) {

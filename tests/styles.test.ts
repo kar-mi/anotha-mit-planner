@@ -24,6 +24,7 @@ describe("styles", () => {
       [["src/components/SkillPalette.tsx"], "src/components/SkillPalette.css", "sp"],
       [["src/components/EventDetails.tsx"], "src/components/EventDetails.css", "ed"],
       [["src/components/DamageTable.tsx"], "src/components/DamageTable.css", "dt"],
+      [["src/components/MyPlansDialog.tsx"], "src/components/MyPlansDialog.css", "mp"],
       [["src/components/Timeline/Timeline.tsx", "src/components/Timeline/Lane.tsx"], "src/components/Timeline/Timeline.css", "tl"],
     ];
     const missing: string[] = [];

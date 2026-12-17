@@ -1,38 +1,153 @@
-import { useState } from "react";
-import { Button, Heading, IconButton, Stack } from "@primer/react";
-import { GearIcon, RedoIcon, TrashIcon, UndoIcon, ZoomInIcon, ZoomOutIcon } from "@primer/octicons-react";
+import { useEffect, useState } from "react";
+import { ActionList, ActionMenu, Button, Heading, IconButton, Label, Stack, TextInput, useConfirm } from "@primer/react";
+import {
+  DownloadIcon, FileIcon, GearIcon, KebabHorizontalIcon, RedoIcon, ShareIcon, TrashIcon, UndoIcon, UploadIcon,
+  ZoomInIcon, ZoomOutIcon, DuplicateIcon, FileDirectoryIcon,
+} from "@primer/octicons-react";
+import { exportCurrentPlan } from "../lib/planIO.ts";
+import { hasUnsavedWork } from "../state/persistence.ts";
 import { usePlanStore } from "../state/planStore.ts";
 import { FightPicker } from "./FightPicker.tsx";
+import { MyPlansDialog } from "./MyPlansDialog.tsx";
 import { SettingsDialog } from "./SettingsDialog.tsx";
+import { ShareDialog } from "./ShareDialog.tsx";
+import { useImportPicker } from "./useImportPicker.tsx";
+
+function PlanNameInput() {
+  const name = usePlanStore((s) => s.plan?.name ?? "");
+  const hasPlan = usePlanStore((s) => s.plan !== null);
+  const [draft, setDraft] = useState(name);
+  useEffect(() => setDraft(name), [name]);
+  const commit = () => usePlanStore.getState().setPlanName(draft);
+
+  return (
+    <TextInput
+      aria-label="Plan name"
+      placeholder="Untitled plan"
+      size="small"
+      maxLength={100}
+      disabled={!hasPlan}
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur();
+        if (e.key === "Escape") {
+          setDraft(name);
+          e.currentTarget.blur();
+        }
+      }}
+    />
+  );
+}
+
+function SaveState() {
+  const status = usePlanStore((s) => {
+    if (!s.plan) return null;
+    if (s.savedId) return s.plan === s.savedPlan ? "saved" : "modified";
+    return s.source === "shared" ? "shared" : s.source === "file" ? "imported" : null;
+  });
+  if (status === "saved") return <Label variant="success">Saved</Label>;
+  if (status === "modified") return <Label variant="attention">Unsaved changes</Label>;
+  if (status === "shared") return <Label variant="accent">Shared copy</Label>;
+  if (status === "imported") return <Label variant="accent">Imported</Label>;
+  return null;
+}
+
+type DialogName = "settings" | "share" | "plans" | null;
 
 export function Header() {
   const canUndo = usePlanStore((s) => s.past.length > 0);
   const canRedo = usePlanStore((s) => s.future.length > 0);
   const hasPlacements = usePlanStore((s) => (s.plan?.placements.length ?? 0) > 0);
-  const { undo, redo, clearPlacements, setZoom } = usePlanStore.getState();
-  const pxPerSec = usePlanStore((s) => s.pxPerSec);
   const hasPlan = usePlanStore((s) => s.plan !== null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const isSaved = usePlanStore((s) => s.savedId !== null);
+  const pxPerSec = usePlanStore((s) => s.pxPerSec);
+  const { undo, redo, clearPlacements, setZoom, saveToLibrary, newPlan } = usePlanStore.getState();
+  const [dialog, setDialog] = useState<DialogName>(null);
+  const confirm = useConfirm();
+  const importer = useImportPicker();
+
+  const guard = async (action: string) =>
+    !hasUnsavedWork() ||
+    confirm({
+      title: "Discard unsaved changes?",
+      content: `Your current plan has changes that aren't saved to My plans. ${action} anyway?`,
+      confirmButtonContent: action,
+      confirmButtonType: "danger",
+    });
 
   return (
     <Stack direction="horizontal" align="center" justify="space-between" wrap="wrap" gap="condensed">
-      <Stack direction="horizontal" align="center" gap="normal">
+      <Stack direction="horizontal" align="center" gap="normal" wrap="wrap">
         <Heading as="h1" variant="medium">
           Mitigation Planner
         </Heading>
-        <FightPicker />
+        <FightPicker beforeSwitch={() => guard("Switch fight")} />
+        <PlanNameInput />
+        <SaveState />
       </Stack>
-      <Stack direction="horizontal" align="center" gap="condensed">
+      <Stack direction="horizontal" align="center" gap="condensed" wrap="wrap">
         <IconButton icon={ZoomOutIcon} aria-label="Zoom out" onClick={() => setZoom(pxPerSec / 1.25)} />
         <IconButton icon={ZoomInIcon} aria-label="Zoom in" onClick={() => setZoom(pxPerSec * 1.25)} />
         <IconButton icon={UndoIcon} aria-label="Undo (Ctrl+Z)" disabled={!canUndo} onClick={undo} />
         <IconButton icon={RedoIcon} aria-label="Redo (Ctrl+Shift+Z)" disabled={!canRedo} onClick={redo} />
-        <IconButton icon={GearIcon} aria-label="Plan settings" disabled={!hasPlan} onClick={() => setSettingsOpen(true)} />
-        <Button leadingVisual={TrashIcon} variant="danger" disabled={!hasPlacements} onClick={clearPlacements}>
-          Clear all
+        <IconButton icon={GearIcon} aria-label="Plan settings" disabled={!hasPlan} onClick={() => setDialog("settings")} />
+        <Button variant="primary" disabled={!hasPlan} onClick={() => saveToLibrary()}>
+          {isSaved ? "Save" : "Save to my plans"}
         </Button>
+        <Button leadingVisual={ShareIcon} disabled={!hasPlan} onClick={() => setDialog("share")}>
+          Share
+        </Button>
+        <Button leadingVisual={FileDirectoryIcon} onClick={() => setDialog("plans")}>
+          My plans
+        </Button>
+        <ActionMenu>
+          <ActionMenu.Anchor>
+            <IconButton icon={KebabHorizontalIcon} aria-label="More plan actions" />
+          </ActionMenu.Anchor>
+          <ActionMenu.Overlay width="medium">
+            <ActionList>
+              <ActionList.Item disabled={!hasPlan} onSelect={async () => (await guard("Start new plan")) && newPlan()}>
+                <ActionList.LeadingVisual>
+                  <FileIcon />
+                </ActionList.LeadingVisual>
+                New plan
+              </ActionList.Item>
+              <ActionList.Item disabled={!isSaved} onSelect={() => saveToLibrary({ asCopy: true })}>
+                <ActionList.LeadingVisual>
+                  <DuplicateIcon />
+                </ActionList.LeadingVisual>
+                Save as copy
+              </ActionList.Item>
+              <ActionList.Divider />
+              <ActionList.Item onSelect={async () => (await guard("Import")) && importer.open()}>
+                <ActionList.LeadingVisual>
+                  <UploadIcon />
+                </ActionList.LeadingVisual>
+                Import plan file…
+              </ActionList.Item>
+              <ActionList.Item disabled={!hasPlan} onSelect={exportCurrentPlan}>
+                <ActionList.LeadingVisual>
+                  <DownloadIcon />
+                </ActionList.LeadingVisual>
+                Export plan file
+              </ActionList.Item>
+              <ActionList.Divider />
+              <ActionList.Item variant="danger" disabled={!hasPlacements} onSelect={clearPlacements}>
+                <ActionList.LeadingVisual>
+                  <TrashIcon />
+                </ActionList.LeadingVisual>
+                Remove all skills
+              </ActionList.Item>
+            </ActionList>
+          </ActionMenu.Overlay>
+        </ActionMenu>
+        {importer.input}
       </Stack>
-      {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
+      {dialog === "settings" && <SettingsDialog onClose={() => setDialog(null)} />}
+      {dialog === "share" && <ShareDialog onClose={() => setDialog(null)} />}
+      {dialog === "plans" && <MyPlansDialog onClose={() => setDialog(null)} />}
     </Stack>
   );
 }

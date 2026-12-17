@@ -1,10 +1,19 @@
 import { ActionList, ActionMenu } from "@primer/react";
 import { usePlanStore } from "../state/planStore.ts";
 
-export function FightPicker() {
+interface Props {
+  /** Resolves false to cancel the switch (e.g. the user declined to discard changes). */
+  beforeSwitch?: () => Promise<boolean> | boolean;
+}
+
+export function FightPicker({ beforeSwitch }: Props) {
   const index = usePlanStore((s) => s.index);
   const timeline = usePlanStore((s) => s.timeline);
-  const selectFight = usePlanStore((s) => s.selectFight);
+  const selectFight = async (id: string) => {
+    if (id === timeline?.id) return;
+    if (beforeSwitch && !(await beforeSwitch())) return;
+    await usePlanStore.getState().selectFight(id);
+  };
 
   return (
     <ActionMenu>

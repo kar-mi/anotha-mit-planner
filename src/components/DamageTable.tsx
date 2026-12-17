@@ -3,7 +3,8 @@ import { Button, Checkbox, FormControl, Label, Stack, Text } from "@primer/react
 import { DownloadIcon } from "@primer/octicons-react";
 import type { HitResult } from "../../shared/mitigation.ts";
 import { KIND_LABEL_VARIANT } from "../lib/colors.ts";
-import { csvFilename, downloadText, resultsToCsv } from "../lib/csv.ts";
+import { csvFilename, resultsToCsv } from "../lib/csv.ts";
+import { downloadText } from "../lib/download.ts";
 import { fmtNum, fmtPct, fmtTime } from "../lib/format.ts";
 import { usePlanStore } from "../state/planStore.ts";
 import "./DamageTable.css";
@@ -37,7 +38,7 @@ export function DamageTable({ results }: { results: Map<string, HitResult> }) {
           <Button
             size="small"
             leadingVisual={DownloadIcon}
-            onClick={() => downloadText(csvFilename(timeline), resultsToCsv([...results.values()], plan))}
+            onClick={() => downloadText(csvFilename(timeline), resultsToCsv([...results.values()], plan), "text/csv;charset=utf-8")}
           >
             Download CSV
           </Button>
