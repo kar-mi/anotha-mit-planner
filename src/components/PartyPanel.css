@@ -1,4 +1,4 @@
-.list {
+.pp-list {
   display: flex;
   flex-direction: column;
   gap: var(--base-size-4);
@@ -7,7 +7,7 @@
   list-style: none;
 }
 
-.row {
+.pp-row {
   display: grid;
   grid-template-columns: 6px 1fr 7.5rem;
   align-items: center;
@@ -18,24 +18,24 @@
   cursor: pointer;
 }
 
-.row:hover {
+.pp-row:hover {
   background-color: var(--bgColor-neutral-muted);
 }
 
-.selected {
+.pp-selected {
   border-color: var(--borderColor-accent-emphasis);
   background-color: var(--bgColor-accent-muted);
 }
 
-.selected:hover {
+.pp-selected:hover {
   background-color: var(--bgColor-accent-muted);
 }
 
-.swatch {
+.pp-swatch {
   align-self: stretch;
   border-radius: var(--borderRadius-small);
 }
 
-.hp {
+.pp-hp {
   width: 100%;
 }

@@ -1,10 +1,10 @@
-.grid {
+.sp-grid {
   display: flex;
   flex-wrap: wrap;
   gap: var(--base-size-4);
 }
 
-.chip {
+.sp-chip {
   display: inline-flex;
   align-items: center;
   gap: var(--base-size-4);
@@ -20,24 +20,24 @@
   user-select: none;
 }
 
-.chip:hover {
+.sp-chip:hover {
   border-color: var(--borderColor-accent-emphasis);
 }
 
-.chip:focus-visible {
+.sp-chip:focus-visible {
   outline: 2px solid var(--focus-outlineColor);
   outline-offset: -2px;
 }
 
-.dragging {
+.sp-dragging {
   opacity: 0.4;
 }
 
-.overlay {
+.sp-overlay {
   cursor: grabbing;
   box-shadow: var(--shadow-floating-small);
 }
 
-.cd {
+.sp-cd {
   color: var(--fgColor-muted);
 }

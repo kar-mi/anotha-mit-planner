@@ -3,7 +3,10 @@ import type { HitResult } from "../../shared/mitigation.ts";
 import { KIND_LABEL_VARIANT } from "../lib/colors.ts";
 import { fmtNum, fmtPct, fmtTime } from "../lib/format.ts";
 import { usePlanStore } from "../state/planStore.ts";
-import styles from "./EventDetails.module.css";
+import "./EventDetails.css";
+import { scoped } from "../lib/scopedClasses.ts";
+
+const styles = scoped("ed");
 
 export function EventDetails({ results }: { results: Map<string, HitResult> }) {
   const plan = usePlanStore((s) => s.plan);

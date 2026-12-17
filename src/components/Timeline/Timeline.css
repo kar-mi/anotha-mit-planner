@@ -1,4 +1,4 @@
-.scroller {
+.tl-scroller {
   position: relative;
   overflow: auto;
   border: var(--borderWidth-thin) solid var(--borderColor-default);
@@ -7,20 +7,20 @@
   max-height: 70vh;
 }
 
-.grid {
+.tl-grid {
   position: relative;
 }
 
-.row {
+.tl-row {
   display: flex;
   border-bottom: var(--borderWidth-thin) solid var(--borderColor-muted);
 }
 
-.row:last-child {
+.tl-row:last-child {
   border-bottom: none;
 }
 
-.label {
+.tl-label {
   position: sticky;
   left: 0;
   z-index: 3;
@@ -38,35 +38,35 @@
   cursor: pointer;
 }
 
-.labelSelected {
+.tl-labelSelected {
   background-color: var(--bgColor-accent-muted);
 }
 
-.labelSwatch {
+.tl-labelSwatch {
   width: 4px;
   align-self: stretch;
   margin: var(--base-size-4) 0;
   border-radius: var(--borderRadius-small);
 }
 
-.track {
+.tl-track {
   position: relative;
   flex: none;
 }
 
-.dropActive {
+.tl-dropActive {
   background-color: var(--bgColor-accent-muted);
 }
 
 /* ---------- ruler ---------- */
-.rulerRow {
+.tl-rulerRow {
   position: sticky;
   top: 0;
   z-index: 4;
   background-color: var(--bgColor-default);
 }
 
-.tick {
+.tl-tick {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -78,12 +78,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.tickZero {
+.tl-tickZero {
   border-left-color: var(--borderColor-emphasis);
 }
 
 /* ---------- boss events ---------- */
-.event {
+.tl-event {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -100,7 +100,7 @@
   transform: translateX(-5px);
 }
 
-.eventDot {
+.tl-eventDot {
   flex: none;
   width: 10px;
   height: 10px;
@@ -109,28 +109,28 @@
   background-color: var(--bgColor-default);
 }
 
-.eventDies .eventDot {
+.tl-eventDies .tl-eventDot {
   background-color: var(--bgColor-danger-emphasis);
   border-color: var(--borderColor-danger-emphasis);
 }
 
-.eventPlaceholder .eventDot {
+.tl-eventPlaceholder .tl-eventDot {
   border-style: dashed;
 }
 
-.eventName {
+.tl-eventName {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--fgColor-default);
 }
 
-.eventActive .eventName {
+.tl-eventActive .tl-eventName {
   font-weight: var(--base-text-weight-semibold);
 }
 
 /* vertical guides through all lanes */
-.guides {
+.tl-guides {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -138,23 +138,23 @@
   z-index: 1;
 }
 
-.guide {
+.tl-guide {
   position: absolute;
   top: 0;
   bottom: 0;
   border-left: var(--borderWidth-thin) dashed var(--borderColor-muted);
 }
 
-.guideDies {
+.tl-guideDies {
   border-left: var(--borderWidth-thin) solid var(--borderColor-danger-emphasis);
 }
 
-.guideActive {
+.tl-guideActive {
   border-left: 2px solid var(--borderColor-accent-emphasis);
 }
 
 /* ---------- placements ---------- */
-.recast {
+.tl-recast {
   position: absolute;
   height: 6px;
   border-radius: var(--borderRadius-small);
@@ -166,7 +166,7 @@
   pointer-events: none;
 }
 
-.bar {
+.tl-bar {
   position: absolute;
   z-index: 2;
   display: flex;
@@ -186,13 +186,13 @@
   user-select: none;
 }
 
-.bar:focus-visible,
-.barSelected {
+.tl-bar:focus-visible,
+.tl-barSelected {
   outline: 2px solid var(--focus-outlineColor);
   outline-offset: 1px;
 }
 
-.barInvalid {
+.tl-barInvalid {
   border-color: var(--borderColor-danger-emphasis);
   background-image: repeating-linear-gradient(
     -45deg,
@@ -201,7 +201,7 @@
   );
 }
 
-.barDragging {
+.tl-barDragging {
   opacity: 0.6;
   cursor: grabbing;
   z-index: 5;

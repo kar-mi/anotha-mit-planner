@@ -4,7 +4,10 @@ import type { Skill } from "../../shared/types.ts";
 import { JOB_INFO, skillsFor } from "../../data/jobs/index.ts";
 import { skillSummary } from "../lib/format.ts";
 import { usePlanStore } from "../state/planStore.ts";
-import styles from "./SkillPalette.module.css";
+import "./SkillPalette.css";
+import { scoped } from "../lib/scopedClasses.ts";
+
+const styles = scoped("sp");
 
 export interface PaletteDragData {
   type: "skill";

@@ -8,7 +8,9 @@ import { ROLE_BG } from "../../lib/colors.ts";
 import { abbrev, fmtTime, longestEffect, skillSummary } from "../../lib/format.ts";
 import { usePlanStore } from "../../state/planStore.ts";
 import { LANE_PAD, LABEL_W, ROW_H, timeToX } from "./layout.ts";
-import styles from "./Timeline.module.css";
+import { scoped } from "../../lib/scopedClasses.ts";
+
+const styles = scoped("tl");
 
 export interface LaneDropData {
   slot: number;

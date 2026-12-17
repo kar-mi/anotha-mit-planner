@@ -7,7 +7,10 @@ import { fmtTime } from "../../lib/format.ts";
 import { usePlanStore } from "../../state/planStore.ts";
 import { Lane } from "./Lane.tsx";
 import { EVENT_LANE_H, LABEL_W, tickStep, timeToX, xToTime } from "./layout.ts";
-import styles from "./Timeline.module.css";
+import "./Timeline.css";
+import { scoped } from "../../lib/scopedClasses.ts";
+
+const styles = scoped("tl");
 
 export function Timeline({ results }: { results: Map<string, HitResult> }) {
   const timeline = usePlanStore((s) => s.timeline);

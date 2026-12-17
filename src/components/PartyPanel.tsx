@@ -6,7 +6,10 @@ import { JOB_INFO } from "../../data/jobs/index.ts";
 import { ROLE_BG } from "../lib/colors.ts";
 import { fmtNum } from "../lib/format.ts";
 import { usePlanStore } from "../state/planStore.ts";
-import styles from "./PartyPanel.module.css";
+import "./PartyPanel.css";
+import { scoped } from "../lib/scopedClasses.ts";
+
+const styles = scoped("pp");
 
 const ROLE_ORDER: Role[] = ["tank", "healer", "melee", "ranged", "caster"];
 const ROLE_NAME: Record<Role, string> = { tank: "Tanks", healer: "Healers", melee: "Melee", ranged: "Physical ranged", caster: "Casters" };
