@@ -64,12 +64,12 @@ describe("job data", () => {
   });
 
   test("skills sharing a cooldownGroup share recast and charges", () => {
-    const groups = new Map<string, { cooldownSec: number; charges?: number }>();
+    const groups = new Map<string, string>();
     for (const s of new Set(allSkills)) {
       if (!s.cooldownGroup) continue;
-      const first = groups.get(s.cooldownGroup);
-      if (first) expect({ cooldownSec: s.cooldownSec, charges: s.charges }, s.id).toEqual(first);
-      else groups.set(s.cooldownGroup, { cooldownSec: s.cooldownSec, charges: s.charges });
+      const recast = `${s.cooldownSec}s x${s.charges ?? 1}`;
+      expect(groups.get(s.cooldownGroup) ?? recast, s.id).toBe(recast);
+      groups.set(s.cooldownGroup, recast);
     }
   });
 

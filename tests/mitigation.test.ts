@@ -76,7 +76,7 @@ describe("computeHit", () => {
     const r = computeHit(ev(), makePlan(), testCatalog);
     expect(r.hasDamage).toBe(true);
     expect(r.targets).toHaveLength(8);
-    expect(r.targets[0]).toMatchObject({ unmitigated: 100_000, mitPct: 0, afterMit: 100_000, taken: 100_000, survives: true });
+    expect(r.targets[7]).toMatchObject({ unmitigated: 100_000, mitPct: 0, afterMit: 100_000, taken: 100_000, survives: true });
   });
 
   test("mitigation stacks multiplicatively", () => {
@@ -89,10 +89,10 @@ describe("computeHit", () => {
 
   test("typed mitigation only applies to matching damage", () => {
     const plan = planWith([place(2, "magic10", 95), place(2, "phys10", 95)]);
-    expect(computeHit(ev({ damageType: "magical" }), plan, testCatalog).targets[0]!.afterMit).toBe(90_000);
-    expect(computeHit(ev({ damageType: "physical" }), plan, testCatalog).targets[0]!.afterMit).toBe(90_000);
-    expect(computeHit(ev({ damageType: "darkness" }), plan, testCatalog).targets[0]!.afterMit).toBe(100_000);
-    expect(computeHit(ev({ damageType: undefined }), plan, testCatalog).targets[0]!.afterMit).toBe(100_000);
+    expect(computeHit(ev({ damageType: "magical" }), plan, testCatalog).targets[7]!.afterMit).toBe(90_000);
+    expect(computeHit(ev({ damageType: "physical" }), plan, testCatalog).targets[7]!.afterMit).toBe(90_000);
+    expect(computeHit(ev({ damageType: "darkness" }), plan, testCatalog).targets[7]!.afterMit).toBe(100_000);
+    expect(computeHit(ev({ damageType: undefined }), plan, testCatalog).targets[7]!.afterMit).toBe(100_000);
   });
 
   test("multi-hit multiplies damage", () => {
@@ -132,10 +132,11 @@ describe("computeHit", () => {
   test("max HP buffs raise effective HP and survival threshold", () => {
     const plan = planWith([place(0, "hpup", 95)]);
     plan.party[0]!.maxHp = 300_000;
-    const t = computeHit(ev({ unmitigatedDamage: 320_000, targets: "mt" }), plan, testCatalog).targets[0]!;
+    // 400k × 0.8 (Tank Mastery) = 320k: survives on 360k, not on 300k.
+    const t = computeHit(ev({ unmitigatedDamage: 400_000, targets: "mt" }), plan, testCatalog).targets[0]!;
     expect(t.effectiveMaxHp).toBe(360_000);
     expect(t.survives).toBe(true);
-    const without = computeHit(ev({ unmitigatedDamage: 320_000, targets: "mt" }), planWith([], { party: plan.party }), testCatalog).targets[0]!;
+    const without = computeHit(ev({ unmitigatedDamage: 400_000, targets: "mt" }), planWith([], { party: plan.party }), testCatalog).targets[0]!;
     expect(without.survives).toBe(false);
   });
 
@@ -182,6 +183,22 @@ describe("computeTimeline", () => {
   });
 });
 
+describe("role traits", () => {
+  test("tanks always have Tank Mastery's 20%, listed as a trait; other roles don't", () => {
+    const r = computeHit(ev(), makePlan(), testCatalog);
+    expect(r.targets[0]!.afterMit).toBe(80_000);
+    expect(r.targets[0]!.mitPct).toBeCloseTo(0.2, 10);
+    expect(r.targets[0]!.mitigations).toEqual([{ skillId: "tank-mastery", skillName: "Tank Mastery", casterSlot: 0, pct: 0.2, trait: true }]);
+    expect(r.targets[1]!.afterMit).toBe(80_000);
+    expect(r.targets[2]).toMatchObject({ afterMit: 100_000, mitigations: [] });
+  });
+
+  test("Tank Mastery multiplies with placed mits", () => {
+    const plan = planWith([place(0, "wall", 95)]);
+    expect(computeHit(ev({ targets: "mt" }), plan, testCatalog).targets[0]!.afterMit).toBe(48_000); // 0.8 × 0.6
+  });
+});
+
 describe("stacking", () => {
   test("same stack group: only the strongest mit counts, the rest are reported", () => {
     const plan = planWith([place(6, "troub", 95), place(6, "tact10", 95)]);
@@ -218,11 +235,12 @@ describe("stacking", () => {
 
   test("conditional effect needs the caster's buff active at cast time", () => {
     const withWall = planWith([place(0, "wall", 90), place(0, "interv", 95, 1)]);
-    expect(computeHit(ev({ targets: "ot" }), withWall, testCatalog).targets[0]!.afterMit).toBe(81_000);
+    // On the OT, after Tank Mastery's 20%.
+    expect(computeHit(ev({ targets: "ot" }), withWall, testCatalog).targets[0]!.afterMit).toBe(64_800);
     const without = planWith([place(0, "interv", 95, 1)]);
-    expect(computeHit(ev({ targets: "ot" }), without, testCatalog).targets[0]!.afterMit).toBe(90_000);
+    expect(computeHit(ev({ targets: "ot" }), without, testCatalog).targets[0]!.afterMit).toBe(72_000);
     const wallAfter = planWith([place(0, "wall", 96), place(0, "interv", 95, 1)]);
-    expect(computeHit(ev({ targets: "ot" }), wallAfter, testCatalog).targets[0]!.afterMit).toBe(90_000);
+    expect(computeHit(ev({ targets: "ot" }), wallAfter, testCatalog).targets[0]!.afterMit).toBe(72_000);
   });
 });
 
@@ -232,21 +250,21 @@ describe("with real job data", () => {
     plan.party[5] = { slot: 5, job: "MCH" };
     plan.party[4] = { slot: 4, job: "DNC" };
     plan.placements.push(place(5, "tactician", 95), place(4, "shield-samba", 95));
-    expect(computeHit(ev(), plan, CATALOG).targets[0]!.afterMit).toBe(85_000);
+    expect(computeHit(ev(), plan, CATALOG).targets[2]!.afterMit).toBe(85_000);
   });
 
   test("Kerachole and Taurochole don't stack", () => {
-    const plan = planWith([place(3, "kerachole", 95), place(3, "taurochole", 95, 0)]);
+    const plan = planWith([place(3, "kerachole", 95), place(3, "taurochole", 95, 7)]);
     plan.party[3] = { slot: 3, job: "SGE" };
-    expect(computeHit(ev(), plan, CATALOG).targets[0]!.afterMit).toBe(90_000);
+    expect(computeHit(ev(), plan, CATALOG).targets[7]!.afterMit).toBe(90_000);
   });
 
   test("Intervention gets +10% under the Paladin's Rampart", () => {
     const plan = planWith([place(0, "rampart", 90), place(0, "intervention", 95, 1)]);
-    // At 100s the 4s Knight's Resolve has ended: 10% + 10% bonus remain.
-    expect(computeHit(ev({ targets: "ot" }), plan, CATALOG).targets[0]!.afterMit).toBe(81_000);
+    // At 100s the 4s Knight's Resolve has ended: 10% + 10% bonus remain, on top of Tank Mastery.
+    expect(computeHit(ev({ targets: "ot" }), plan, CATALOG).targets[0]!.afterMit).toBe(64_800);
     const noRampart = planWith([place(0, "intervention", 95, 1)]);
-    expect(computeHit(ev({ targets: "ot" }), noRampart, CATALOG).targets[0]!.afterMit).toBe(90_000);
+    expect(computeHit(ev({ targets: "ot" }), noRampart, CATALOG).targets[0]!.afterMit).toBe(72_000);
   });
 
   test("Reprisal + Addle on a magical raidwide = ×0.81", () => {
@@ -256,7 +274,7 @@ describe("with real job data", () => {
 
   test("Feint is 10% physical / 5% magical", () => {
     const plan = planWith([place(4, "feint", 95)]);
-    expect(computeHit(ev({ damageType: "physical" }), plan, CATALOG).targets[0]!.afterMit).toBe(90_000);
-    expect(computeHit(ev({ damageType: "magical" }), plan, CATALOG).targets[0]!.afterMit).toBe(95_000);
+    expect(computeHit(ev({ damageType: "physical" }), plan, CATALOG).targets[7]!.afterMit).toBe(90_000);
+    expect(computeHit(ev({ damageType: "magical" }), plan, CATALOG).targets[7]!.afterMit).toBe(95_000);
   });
 });

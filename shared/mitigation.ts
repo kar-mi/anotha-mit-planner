@@ -9,6 +9,9 @@
  *   taken          = max(0, afterMit − remaining shields)   (0 under an invuln)
  *   survives       = taken < effectiveMaxHp
  *
+ * Role traits: every hit on a tank also has Tank Mastery's 20% (ROLE_TRAIT_MIT),
+ * listed among the mitigations with `trait: true`.
+ *
  * Stacking: effects in one stack group (Effect.stackGroup, else the effect
  * itself) don't stack on a target. Mits and max-HP buffs keep the strongest;
  * a newer shield overwrites an older one.
@@ -19,7 +22,7 @@
  * "random"-target events are evaluated on every member (worst case), which
  * also depletes every member's shields: a pessimistic simplification.
  */
-import { JOB_ROLE, resolveGear, type GearValues, type SkillCatalog } from "./jobs.ts";
+import { JOB_ROLE, resolveGear, ROLE_TRAIT_MIT, type GearValues, type SkillCatalog } from "./jobs.ts";
 import type { DamageType, Effect, PartyMember, Placement, Plan, Skill, Timeline, TimelineDefaults, TimelineEvent } from "./types.ts";
 
 // ---------------------------------------------------------------- targeting
@@ -170,6 +173,8 @@ export interface MitContribution {
   skillName: string;
   casterSlot: number;
   pct: number;
+  /** An always-on role trait (Tank Mastery), not a placed skill. */
+  trait?: true;
 }
 
 /** A mit that was active but didn't count because a stronger one in its group did. */
@@ -270,7 +275,11 @@ export function computeHit(
     const contribution = (a: ActiveEffect): MitContribution => ({
       skillId: a.skill.id, skillName: a.skill.name, casterSlot: a.placement.slot, pct: pctOf(a),
     });
-    const mitigations = mits.map(contribution);
+    const trait = ROLE_TRAIT_MIT[JOB_ROLE[member.job]];
+    const mitigations = [
+      ...(trait ? [{ skillId: trait.id, skillName: trait.name, casterSlot: slot, pct: trait.pct, trait: true as const }] : []),
+      ...mits.map(contribution),
+    ];
     const suppressed = losers.map(([a, by]) => ({ ...contribution(a), byName: by.skill.name }));
     const mitMult = mitigations.reduce((m, c) => m * (1 - c.pct), 1);
 

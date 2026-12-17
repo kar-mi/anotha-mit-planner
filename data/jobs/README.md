@@ -33,6 +33,7 @@ GCD shields come from a heal potency and a barrier percentage. For example, Adlo
   - The same effect doesn't stack on one target. Two Reprisals or two Addles count once.
   - Effects in the same group don't stack with each other. For mits, only the strongest counts, and the damage breakdown lists the rest as "doesn't stack". For shields, the newest overwrites the older one.
   - Groups: Troubadour / Tactician / Shield Samba; Kerachole / Taurochole; Scholar's Galvanize / Sage's Eukrasian shields.
+- **Role traits:** tanks always have Tank Mastery's 20% (`ROLE_TRAIT_MIT` in `shared/jobs.ts`). It isn't a placeable skill, and the hit breakdown lists it as "(trait)".
 - **Conditional effects** (`requiresCasterActive`): Intervention's extra 10% applies only if the Paladin's Rampart or Guardian is active when it's cast.
 
 ## Gear: max HP and shield HP per potency
@@ -41,11 +42,12 @@ Each value is resolved in this order: the party member's own HP or the plan sett
 - **Max HP:** taken from The Balance's BiS sets, which xivgear.app computes (`https://api.xivgear.app/fulldata?page=bis|<job>|current`, or `…|ultimate|dmu`). The 7.5x item-level-790 sets, food included, give:
   - tanks 325.0–325.4k
   - melee 226.6–227.6k
-  - physical ranged 226.5k (DNC 215.7k)
+  - physical ranged 226.5k
   - casters 205.2k
   - WHM 205.2k
 
   The defaults are tank 325k, healer 205k, melee 227k, ranged 226k and caster 205k. Dancing Mad syncs to item level 795, above this gear, so it uses the same values.
+  FFLogs confirms them: the median `maxHitPoints` per role over 100 Dancing Mad P1 clears is tank 325,133, melee 226,728, ranged 226,458, healer 205,177 and caster 205,207, all within 0.4% of the defaults.
 - **Healer potency→HP, about 80:** WHM BiS has MND 6841, DET 2807 and WD 158.
   - Heal per potency = f(HMP) × f(DET) × f(WD) × 1.3 (Maim and Mend II).
     - f(DET) = 1.119
@@ -56,6 +58,8 @@ Each value is resolved in this order: the party member's own HP or the plan sett
 - **To check against a real shield:** find a Divine Benison (500p) or Galvanize absorb from a log in this gear, and divide the absorbed amount by the potency. Then update `DEFAULT_POTENCY_TO_HP` and the timeline's `defaults`.
 
 ## Not modelled (yet)
+Assumptions that still need checking against logs are tracked in [docs/open-questions.md](../../docs/open-questions.md).
+
 - **Healing and regens:** Kerachole's regen, Benediction, Liturgy of the Bell, Macrocosmos, Exaltation's heal, and so on. Heal-only skills aren't in the tables.
 - **Crit shields:** Catalyze and Differential Diagnosis, plus Zoe, Recitation and other heal-potency buffs.
 - **Resource costs:** gauge, Aetherflow, Addersgall and MP (Sheltron, TBN, Sacred Soil, Kerachole…). Each skill's `note` mentions these.

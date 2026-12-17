@@ -12,8 +12,9 @@ export const JOB_ROLE: Record<Job, Role> = {
 /**
  * Level-100 max HP per role in current best-in-slot gear (7.5x, item level 790),
  * from The Balance's BiS sets as computed by xivgear.app (food included):
- * tanks ~325.0–325.4k, melee ~226.6–227.6k, phys ranged ~226.5k (DNC 215.7k),
- * casters 205.2k, WHM 205.2k. Used when neither the party member nor the
+ * tanks ~325.0–325.4k, melee ~226.6–227.6k, phys ranged ~226.5k,
+ * casters 205.2k, WHM 205.2k. FFLogs medians over 100 Dancing Mad clears agree
+ * within 0.4%. Used when neither the party member nor the
  * timeline sets a value; see data/jobs/README.md.
  */
 export const DEFAULT_MAX_HP: Record<Role, number> = {
@@ -44,6 +45,15 @@ export function resolveGear(settings?: Partial<PlanSettings>, defaults?: Timelin
     tankPotencyToHp: settings?.tankPotencyToHp ?? defaults?.tankPotencyToHp ?? DEFAULT_POTENCY_TO_HP.tank,
   };
 }
+
+/**
+ * Always-on role traits that reduce damage taken. They aren't placeable skills;
+ * the engine applies them to every hit on that role and lists them in the
+ * breakdown. Tank Mastery (trait 317–320): "Reduces damage taken by 20%", level 1.
+ */
+export const ROLE_TRAIT_MIT: Partial<Record<Role, { id: string; name: string; pct: number }>> = {
+  tank: { id: "tank-mastery", name: "Tank Mastery", pct: 0.2 },
+};
 
 /** Read-only skill lookup the engine needs; implemented by data/jobs. */
 export interface SkillCatalog {

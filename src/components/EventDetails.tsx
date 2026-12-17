@@ -69,7 +69,7 @@ export function EventDetails({ results }: { results: Map<string, HitResult> }) {
                     <td>{fmtNum(t.unmitigated)}</td>
                     <td>{t.invuln ? "invuln" : fmtPct(t.mitPct, 1)}</td>
                     <td className={`${styles.left} ${styles.sources}`}>
-                      {t.mitigations.map((m) => `${m.skillName} ${fmtPct(m.pct)}`).join(", ") || "none"}
+                      {t.mitigations.map((m) => `${m.skillName} ${fmtPct(m.pct)}${m.trait ? " (trait)" : ""}`).join(", ") || "none"}
                       {t.suppressed.length > 0 && (
                         <span className={styles.suppressed}>
                           {" "}
