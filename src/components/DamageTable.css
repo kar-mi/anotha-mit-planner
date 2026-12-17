@@ -1,0 +1,50 @@
+.dt-wrap {
+  overflow-x: auto;
+}
+
+.dt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body-size-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.dt-table th,
+.dt-table td {
+  padding: var(--base-size-4) var(--base-size-8);
+  border-bottom: var(--borderWidth-thin) solid var(--borderColor-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.dt-table .dt-left {
+  text-align: left;
+}
+
+.dt-table thead th {
+  position: sticky;
+  top: 0;
+  background-color: var(--bgColor-default);
+  color: var(--fgColor-muted);
+  font-weight: var(--base-text-weight-semibold);
+}
+
+.dt-row {
+  cursor: pointer;
+}
+
+.dt-row:hover td {
+  background-color: var(--bgColor-neutral-muted);
+}
+
+.dt-active td {
+  background-color: var(--bgColor-accent-muted);
+}
+
+.dt-lethal td {
+  background-color: var(--bgColor-danger-muted);
+}
+
+.dt-muted {
+  color: var(--fgColor-muted);
+}

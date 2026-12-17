@@ -1,0 +1,14 @@
+{
+  "categories": [
+    {
+      "id": "dawntrail-ultimate",
+      "name": "Dawntrail Ultimate",
+      "timelines": [
+        {
+          "id": "dancing-mad-p1",
+          "name": "Dancing Mad (P1)"
+        }
+      ]
+    }
+  ]
+}

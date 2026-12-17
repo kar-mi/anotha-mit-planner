@@ -1,0 +1,22 @@
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background-color: var(--bgColor-default);
+  color: var(--fgColor-default);
+}
+
+/* Utility matching Primer CSS's class name, for muted secondary text. */
+.fgColor-muted {
+  color: var(--fgColor-muted);
+}
+
+/* Let an element fill the remaining space in a flex row. */
+.flex-fill {
+  flex: 1 1 auto;
+  min-width: 0;
+}
