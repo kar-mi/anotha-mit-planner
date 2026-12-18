@@ -6,6 +6,7 @@ import { CATALOG } from "../../data/jobs/index.ts";
 import { fetchTimeline, fetchTimelineIndex } from "../lib/timelineData.ts";
 import { createPlanStorage, StorageError, type Draft, type PlanSource, type PlanStorage } from "../lib/storage.ts";
 import { decodePlan, ShareError } from "../../shared/share.ts";
+import { gridStep, snapTo } from "../components/Timeline/layout.ts";
 
 /** Side-effecting dependencies, swappable in tests. */
 export const storeDeps: {
@@ -97,7 +98,7 @@ interface PlanState {
   /** Add or move a placement; rejected (with a notice) if it causes violations. */
   upsertPlacement(p: Placement): Violation[];
   removePlacement(id: string): void;
-  /** Place a skill without dragging: KEYBOARD_LEAD_SEC before the pinned boss ability, else at 0:00. */
+  /** Place a skill without dragging: KEYBOARD_LEAD_SEC before the pinned boss ability (floored to the zoom's grid), else at 0:00. */
   placeSkillAtCursor(skillId: string, casterSlot: number): void;
   /** Move the selected placement by dt seconds (rejected with a notice if invalid). */
   nudgeSelected(dt: number): void;
@@ -407,11 +408,12 @@ export const usePlanStore = create<PlanState>()((set, get) => {
     },
 
     placeSkillAtCursor(skillId, casterSlot) {
-      const { timeline, pinnedEventId, plan } = get();
+      const { timeline, pinnedEventId, plan, pxPerSec } = get();
       const skill = CATALOG.byId.get(skillId);
       if (!timeline || !plan || !skill) return;
       const pinned = timeline.events.find((e) => e.id === pinnedEventId);
-      const tSec = pinned ? Math.max(-plan.settings.prepullSec, Math.round((pinned.tSec - KEYBOARD_LEAD_SEC) * 10) / 10) : 0;
+      // Floor onto the current grid so the skill lines up with the others and still lands before the hit.
+      const tSec = pinned ? Math.max(-plan.settings.prepullSec, snapTo(pinned.tSec - KEYBOARD_LEAD_SEC, gridStep(pxPerSec), "floor")) : 0;
       get().upsertPlacement({ id: newPlacementId(), slot: casterSlot, skillId, tSec });
     },
 

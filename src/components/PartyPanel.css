@@ -9,7 +9,7 @@
 
 .pp-row {
   display: grid;
-  grid-template-columns: 6px 1fr 7.5rem;
+  grid-template-columns: 6px 1fr auto 6rem;
   align-items: center;
   gap: var(--base-size-8);
   padding: var(--base-size-4) var(--base-size-8) var(--base-size-4) 0;
@@ -34,6 +34,52 @@
 .pp-swatch {
   align-self: stretch;
   border-radius: var(--borderRadius-small);
+}
+
+.pp-slot {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-8);
+  min-width: 0;
+  align-self: stretch;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fgColor-default);
+  font: inherit;
+  font-size: var(--text-body-size-medium);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pp-slot:focus-visible {
+  outline: 2px solid var(--focus-outlineColor);
+  outline-offset: 2px;
+  border-radius: var(--borderRadius-small);
+}
+
+.pp-slotNum {
+  flex: none;
+  min-width: 1ch;
+  font-weight: var(--base-text-weight-semibold);
+  color: var(--fgColor-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-slotName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pp-selected .pp-slotName {
+  font-weight: var(--base-text-weight-semibold);
+}
+
+/* Fixed width so WHM, SCH, PLD… line up regardless of letter widths. */
+.pp-jobBtn {
+  width: 4.125rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .pp-hp {

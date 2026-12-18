@@ -102,3 +102,17 @@
 .sc-note {
   margin: 0;
 }
+
+.sc-missing {
+  color: var(--fgColor-attention);
+  font-size: var(--text-caption-size);
+}
+
+.sc-add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-8);
+  margin-top: var(--base-size-8);
+  padding-top: var(--base-size-12);
+  border-top: var(--borderWidth-thin) solid var(--borderColor-muted);
+}

@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { ActionList, ActionMenu, Button, Heading, IconButton, Label, Stack, TextInput, useConfirm } from "@primer/react";
 import {
-  DownloadIcon, FileIcon, GearIcon, KebabHorizontalIcon, RedoIcon, ShareIcon, TrashIcon, UndoIcon, UploadIcon,
+  FileIcon, GearIcon, KebabHorizontalIcon, RedoIcon, ShareIcon, TrashIcon, UndoIcon,
   ZoomInIcon, ZoomOutIcon, DuplicateIcon, FileDirectoryIcon, QuestionIcon,
 } from "@primer/octicons-react";
-import { exportCurrentPlan } from "../lib/planIO.ts";
 import { hasUnsavedWork } from "../state/persistence.ts";
 import { usePlanStore } from "../state/planStore.ts";
 import { FightPicker } from "./FightPicker.tsx";
@@ -12,7 +11,6 @@ import { MyPlansDialog } from "./MyPlansDialog.tsx";
 import { SettingsDialog } from "./SettingsDialog.tsx";
 import { ShareDialog } from "./ShareDialog.tsx";
 import { OPEN_SHORTCUTS_EVENT, ShortcutsDialog } from "./ShortcutsDialog.tsx";
-import { useImportPicker } from "./useImportPicker.tsx";
 
 function PlanNameInput() {
   const name = usePlanStore((s) => s.plan?.name ?? "");
@@ -67,7 +65,6 @@ export function Header() {
   const { undo, redo, clearPlacements, setZoom, saveToLibrary, newPlan } = usePlanStore.getState();
   const [dialog, setDialog] = useState<DialogName>(null);
   const confirm = useConfirm();
-  const importer = useImportPicker();
 
   useEffect(() => {
     const open = () => setDialog((d) => d ?? "shortcuts");
@@ -84,6 +81,16 @@ export function Header() {
       confirmButtonType: "danger",
     });
 
+  const removeAll = async () => {
+    const ok = await confirm({
+      title: "Remove all skills?",
+      content: "Every placed skill is removed from this plan. You can undo this with Ctrl+Z.",
+      confirmButtonContent: "Remove all",
+      confirmButtonType: "danger",
+    });
+    if (ok) clearPlacements();
+  };
+
   return (
     <Stack direction="horizontal" align="center" justify="space-between" wrap="wrap" gap="condensed">
       <Stack direction="horizontal" align="center" gap="normal" wrap="wrap">
@@ -99,8 +106,9 @@ export function Header() {
         <IconButton icon={ZoomInIcon} aria-label="Zoom in" onClick={() => setZoom(pxPerSec * 1.25)} />
         <IconButton icon={UndoIcon} aria-label="Undo (Ctrl+Z)" disabled={!canUndo} onClick={undo} />
         <IconButton icon={RedoIcon} aria-label="Redo (Ctrl+Shift+Z)" disabled={!canRedo} onClick={redo} />
-        <IconButton icon={QuestionIcon} aria-label="Keyboard shortcuts (?)" onClick={() => setDialog("shortcuts")} />
-        <IconButton icon={GearIcon} aria-label="Plan settings" disabled={!hasPlan} onClick={() => setDialog("settings")} />
+        <Button variant="danger" leadingVisual={TrashIcon} disabled={!hasPlacements} onClick={() => void removeAll()}>
+          Remove all skills
+        </Button>
         <Button variant="primary" disabled={!hasPlan} onClick={() => saveToLibrary()}>
           {isSaved ? "Save" : "Save to my plans"}
         </Button>
@@ -128,30 +136,11 @@ export function Header() {
                 </ActionList.LeadingVisual>
                 Save as copy
               </ActionList.Item>
-              <ActionList.Divider />
-              <ActionList.Item onSelect={async () => (await guard("Import")) && importer.open()}>
-                <ActionList.LeadingVisual>
-                  <UploadIcon />
-                </ActionList.LeadingVisual>
-                Import plan file…
-              </ActionList.Item>
-              <ActionList.Item disabled={!hasPlan} onSelect={exportCurrentPlan}>
-                <ActionList.LeadingVisual>
-                  <DownloadIcon />
-                </ActionList.LeadingVisual>
-                Export plan file
-              </ActionList.Item>
-              <ActionList.Divider />
-              <ActionList.Item variant="danger" disabled={!hasPlacements} onSelect={clearPlacements}>
-                <ActionList.LeadingVisual>
-                  <TrashIcon />
-                </ActionList.LeadingVisual>
-                Remove all skills
-              </ActionList.Item>
             </ActionList>
           </ActionMenu.Overlay>
         </ActionMenu>
-        {importer.input}
+        <IconButton icon={QuestionIcon} aria-label="Keyboard shortcuts (?)" onClick={() => setDialog("shortcuts")} />
+        <IconButton icon={GearIcon} aria-label="Plan settings" disabled={!hasPlan} onClick={() => setDialog("settings")} />
       </Stack>
       {dialog === "settings" && <SettingsDialog onClose={() => setDialog(null)} />}
       {dialog === "share" && <ShareDialog onClose={() => setDialog(null)} />}
