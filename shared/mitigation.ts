@@ -9,8 +9,9 @@
  *   taken          = max(0, afterMit − remaining shields)   (0 under an invuln)
  *   survives       = taken < effectiveMaxHp
  *
- * Role traits: every hit on a tank also has Tank Mastery's 20% (ROLE_TRAIT_MIT),
- * listed among the mitigations with `trait: true`.
+ * Tanks: FFLogs' unmitigatedAmount already has Tank Mastery and armor taken off,
+ * so neither is applied again. Events that hit tanks and others carry a separate
+ * tank value (tankUnmitigatedDamage).
  *
  * Stacking: effects in one stack group (Effect.stackGroup, else the effect
  * itself) don't stack on a target. Mits and max-HP buffs keep the strongest;
@@ -22,7 +23,7 @@
  * "random"-target events are evaluated on every member (worst case), which
  * also depletes every member's shields: a pessimistic simplification.
  */
-import { JOB_ROLE, resolveGear, ROLE_TRAIT_MIT, type GearValues, type SkillCatalog } from "./jobs.ts";
+import { JOB_ROLE, resolveGear, type GearValues, type SkillCatalog } from "./jobs.ts";
 import type { DamageType, Effect, PartyMember, Placement, Plan, Skill, Timeline, TimelineDefaults, TimelineEvent } from "./types.ts";
 
 // ---------------------------------------------------------------- targeting
@@ -173,8 +174,6 @@ export interface MitContribution {
   skillName: string;
   casterSlot: number;
   pct: number;
-  /** An always-on role trait (Tank Mastery), not a placed skill. */
-  trait?: true;
 }
 
 /** A mit that was active but didn't count because a stronger one in its group did. */
@@ -254,8 +253,7 @@ export function computeHit(
   defaults?: TimelineDefaults,
 ): HitResult {
   const slots = targetSlots(event, plan);
-  const perHit = event.unmitigatedDamage;
-  if (perHit === undefined || slots.length === 0) return { event, hasDamage: false, targets: [] };
+  if (event.unmitigatedDamage === undefined || slots.length === 0) return { event, hasDamage: false, targets: [] };
   const gear = resolveGear(plan.settings, defaults);
 
   const targets = slots.map((slot): TargetResult => {
@@ -269,22 +267,19 @@ export function computeHit(
     );
     const effectiveMaxHp = Math.round(hpBuffs.reduce((hp, a) => (a.effect.kind === "maxhp" ? hp * (1 + a.effect.pct) : hp), maxHp));
 
-    const matching = active.filter((a) => a.effect.kind === "mit" && mitMatches(a.effect.damageType, event.damageType));
+    const matching = active.filter((a) => a.effect.kind === "mit" && !event.ignoresMitigation && mitMatches(a.effect.damageType, event.damageType));
     const pctOf = (a: ActiveEffect) => (a.effect.kind === "mit" ? a.effect.pct : 0);
     const [mits, losers] = strongestPerGroup(matching, pctOf);
     const contribution = (a: ActiveEffect): MitContribution => ({
       skillId: a.skill.id, skillName: a.skill.name, casterSlot: a.placement.slot, pct: pctOf(a),
     });
-    const trait = ROLE_TRAIT_MIT[JOB_ROLE[member.job]];
-    const mitigations = [
-      ...(trait ? [{ skillId: trait.id, skillName: trait.name, casterSlot: slot, pct: trait.pct, trait: true as const }] : []),
-      ...mits.map(contribution),
-    ];
+    const mitigations = mits.map(contribution);
     const suppressed = losers.map(([a, by]) => ({ ...contribution(a), byName: by.skill.name }));
     const mitMult = mitigations.reduce((m, c) => m * (1 - c.pct), 1);
 
     const invuln = active.some((a) => a.effect.kind === "invuln");
     const hits = event.hits ?? 1;
+    const perHit = (JOB_ROLE[member.job] === "tank" ? event.tankUnmitigatedDamage : undefined) ?? event.unmitigatedDamage!;
     const unmitigated = perHit * hits;
     const afterMit = Math.round(unmitigated * mitMult);
 

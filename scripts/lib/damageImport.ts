@@ -10,6 +10,13 @@ export interface DamageRow {
   logsPresent: number;
   hitsPerTarget: number;
   unmitigated: { median: number; n: number };
+  /** The same median split by who was hit (n = samples). Older summaries don't have these. */
+  tankMedian?: number;
+  tankN?: number;
+  nonTankMedian?: number;
+  nonTankN?: number;
+  /** Fixed damage (some DoTs): mitigation doesn't reduce it. */
+  ignoresMitigation?: true;
   suggested: { kind: EventKind; targets: TimelineEvent["targets"]; confidence: "high" | "low" };
 }
 export interface DamageOutput {
@@ -48,7 +55,18 @@ export interface DamageImportReport {
   unmatchedRows: DamageRow[];
 }
 
-const DAMAGE_FIELDS = ["damageType", "unmitigatedDamage", "hits", "placeholder"] as const;
+const TANK_TARGETS = new Set<TimelineEvent["targets"]>(["mt", "ot", "tanks"]);
+/** Fewer tank samples than this (a tank clipped by a spread) don't get their own value. */
+const MIN_TANK_SAMPLES = 10;
+
+/** Mean of the rows' medians, weighted by samples. */
+function pooled(parts: { median?: number; n?: number }[]): { value?: number; n: number } {
+  const known = parts.filter((p) => p.median !== undefined && p.n);
+  const n = known.reduce((s, p) => s + p.n!, 0);
+  return n ? { value: Math.round(known.reduce((s, p) => s + p.median! * p.n!, 0) / n), n } : { n: 0 };
+}
+
+const DAMAGE_FIELDS = ["damageType", "unmitigatedDamage", "tankUnmitigatedDamage", "ignoresMitigation", "hits", "placeholder"] as const;
 
 /** Ability ids an event stands for: its own plus any listed in a `variants: a, b` note. */
 export function eventAbilityIds(event: TimelineEvent): Set<number> {
@@ -128,8 +146,15 @@ export function applyDamage(
     event.kind = main.suggested.kind;
     event.targets = main.suggested.targets;
     if (main.damageType !== "unknown") event.damageType = main.damageType;
-    const n = group!.reduce((s, r) => s + r.unmitigated.n, 0);
-    event.unmitigatedDamage = Math.round(group!.reduce((s, r) => s + r.unmitigated.median * r.unmitigated.n, 0) / n);
+    const all = pooled(group!.map((r) => r.unmitigated)).value!;
+    const tank = pooled(group!.map((r) => ({ median: r.tankMedian, n: r.tankN })));
+    const others = pooled(group!.map((r) => ({ median: r.nonTankMedian, n: r.nonTankN })));
+    if (TANK_TARGETS.has(event.targets)) event.unmitigatedDamage = tank.value ?? all;
+    else {
+      event.unmitigatedDamage = others.value ?? all;
+      if (others.value !== undefined && tank.value !== undefined && tank.n >= MIN_TANK_SAMPLES) event.tankUnmitigatedDamage = tank.value;
+    }
+    if (main.ignoresMitigation) event.ignoresMitigation = true;
     if (main.hitsPerTarget > 1) event.hits = main.hitsPerTarget;
     report.filled.push({ id: original.id, row: main, lowConfidence: main.suggested.confidence === "low" });
     return orderKeys(event);
@@ -143,9 +168,9 @@ export function applyDamage(
 
 /** Same key order import-timeline (phaseImport.ts) writes, so the two tools round-trip without churn. */
 function orderKeys(e: TimelineEvent): TimelineEvent {
-  const { id, tSec, name, abilityId, kind, targets, note, damageType, unmitigatedDamage, hits, ...rest } = e;
+  const { id, tSec, name, abilityId, kind, targets, note, damageType, unmitigatedDamage, tankUnmitigatedDamage, ignoresMitigation, hits, ...rest } = e;
   return Object.fromEntries(
-    Object.entries({ id, tSec, name, abilityId, kind, targets, note, damageType, unmitigatedDamage, hits, ...rest })
+    Object.entries({ id, tSec, name, abilityId, kind, targets, note, damageType, unmitigatedDamage, tankUnmitigatedDamage, ignoresMitigation, hits, ...rest })
       .filter(([, v]) => v !== undefined),
   ) as unknown as TimelineEvent;
 }

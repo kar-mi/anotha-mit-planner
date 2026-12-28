@@ -64,7 +64,15 @@ describe("PlanSchema", () => {
     expect(PlanSchema.safeParse(makePlan()).success).toBe(true);
   });
 
-  test("requires exactly 8 distinct party slots", () => {
+  test("accepts 4-player parties, with placements inside the party", () => {
+    const light = makePlan();
+    light.party = light.party.slice(0, 4);
+    expect(PlanSchema.safeParse(light).success).toBe(true);
+    light.placements = [{ id: "a", slot: 4, skillId: "reprisal", tSec: 0 }];
+    expect(messages(PlanSchema.safeParse(light))).toContain("placement slot is outside the party");
+  });
+
+  test("requires 4 or 8 distinct party slots", () => {
     const short = makePlan();
     short.party.pop();
     expect(PlanSchema.safeParse(short).success).toBe(false);

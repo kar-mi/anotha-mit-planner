@@ -11,9 +11,6 @@
     "generatedFrom": "FFLogs top clears, cast events (Dancing Mad P1)",
     "generatedAt": "2026-12-16"
   },
-  "notes": [
-    "Damage: median FFLogs unmitigatedAmount per hit over 100 top clears (Dancing Mad P1, 2026-12-17)."
-  ],
   "defaults": {
     "source": "Item level sync 795; 7.5x BiS (ilvl 790) from The Balance via xivgear.app: DRK/MNK/NIN/SAM DMU sets, others current BiS. Potency estimates: see data/jobs/README.md.",
     "maxHp": {
@@ -26,6 +23,9 @@
     "shieldPotencyToHp": 80,
     "tankPotencyToHp": 50
   },
+  "notes": [
+    "Damage: median FFLogs unmitigatedAmount per hit over 100 top clears (Dancing Mad P1, 2026-12-28)."
+  ],
   "events": [
     {
       "id": "revolting-ruin-iii-1",
@@ -45,7 +45,7 @@
       "kind": "tankbuster",
       "targets": "mt",
       "damageType": "magical",
-      "unmitigatedDamage": 985559
+      "unmitigatedDamage": 986187
     },
     {
       "id": "enhanced-thrill-of-war-ii-1",
@@ -97,7 +97,8 @@
       "targets": "party",
       "note": "variants: 47779, 47778",
       "damageType": "magical",
-      "unmitigatedDamage": 199214
+      "unmitigatedDamage": 203674,
+      "tankUnmitigatedDamage": 126499
     },
     {
       "id": "wave-cannon-1",
@@ -107,7 +108,8 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 294824
+      "unmitigatedDamage": 301986,
+      "tankUnmitigatedDamage": 191086
     },
     {
       "id": "double-trouble-trap-1",
@@ -125,7 +127,8 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 291716
+      "unmitigatedDamage": 305469,
+      "tankUnmitigatedDamage": 190870
     },
     {
       "id": "double-trouble-trap-2",
@@ -135,7 +138,8 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 157588
+      "unmitigatedDamage": 162334,
+      "tankUnmitigatedDamage": 102064
     },
     {
       "id": "thrumming-thunder-iii-1",
@@ -171,7 +175,8 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 278415
+      "unmitigatedDamage": 283535,
+      "tankUnmitigatedDamage": 178498
     },
     {
       "id": "hyperdrive-1",
@@ -181,7 +186,7 @@
       "kind": "tankbuster",
       "targets": "ot",
       "damageType": "magical",
-      "unmitigatedDamage": 559322,
+      "unmitigatedDamage": 559719,
       "hits": 3
     },
     {
@@ -217,7 +222,8 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 50516,
+      "unmitigatedDamage": 51219,
+      "tankUnmitigatedDamage": 32076,
       "hits": 4
     },
     {
@@ -228,7 +234,8 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 19991
+      "unmitigatedDamage": 20378,
+      "tankUnmitigatedDamage": 12741
     },
     {
       "id": "revolting-ruin-iii-3",
@@ -238,7 +245,7 @@
       "kind": "tankbuster",
       "targets": "ot",
       "damageType": "magical",
-      "unmitigatedDamage": 987242
+      "unmitigatedDamage": 987846
     },
     {
       "id": "revolting-ruin-iii-4",
@@ -248,7 +255,7 @@
       "kind": "tankbuster",
       "targets": "ot",
       "damageType": "magical",
-      "unmitigatedDamage": 976121
+      "unmitigatedDamage": 969112
     },
     {
       "id": "intemperate-will-1",
@@ -274,7 +281,8 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 50610,
+      "unmitigatedDamage": 51365,
+      "tankUnmitigatedDamage": 32370,
       "hits": 4
     },
     {
@@ -285,7 +293,8 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 19829
+      "unmitigatedDamage": 20292,
+      "tankUnmitigatedDamage": 12782
     },
     {
       "id": "gravitational-wave-2",
@@ -303,7 +312,8 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 159410
+      "unmitigatedDamage": 162852,
+      "tankUnmitigatedDamage": 101987
     },
     {
       "id": "gravity-iii-1",
@@ -313,7 +323,8 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 58812,
+      "unmitigatedDamage": 59932,
+      "tankUnmitigatedDamage": 37517,
       "hits": 4
     },
     {
@@ -324,7 +335,8 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 273914
+      "unmitigatedDamage": 281505,
+      "tankUnmitigatedDamage": 179537
     },
     {
       "id": "hyperdrive-2",
@@ -334,7 +346,7 @@
       "kind": "tankbuster",
       "targets": "mt",
       "damageType": "magical",
-      "unmitigatedDamage": 555342,
+      "unmitigatedDamage": 555216,
       "hits": 3
     },
     {
@@ -377,7 +389,8 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 159245
+      "unmitigatedDamage": 162296,
+      "tankUnmitigatedDamage": 102526
     },
     {
       "id": "unknown-50516-1",
@@ -395,7 +408,8 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 197969
+      "unmitigatedDamage": 202540,
+      "tankUnmitigatedDamage": 128572
     },
     {
       "id": "idyllic-will-1",
@@ -405,7 +419,8 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 195802
+      "unmitigatedDamage": 202160,
+      "tankUnmitigatedDamage": 127993
     },
     {
       "id": "unknown-50517-1",
@@ -457,7 +472,8 @@
       "targets": "party",
       "note": "variants: 47778, 47779",
       "damageType": "magical",
-      "unmitigatedDamage": 195604
+      "unmitigatedDamage": 201874,
+      "tankUnmitigatedDamage": 127473
     }
   ]
 }

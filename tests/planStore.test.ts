@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, test } from "bun:test";
-import { makeDefaultPlan, usePlanStore } from "../src/state/planStore.ts";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { DEFAULT_LIGHT_PARTY, makeDefaultPlan, storeDeps, usePlanStore } from "../src/state/planStore.ts";
 import { makeTimeline } from "./fixtures.ts";
 
 const store = () => usePlanStore.getState();
@@ -58,6 +58,43 @@ describe("planStore", () => {
     store().upsertPlacement({ id: "b", slot: 0, skillId: "reprisal", tSec: 5 });
     store().setJob(0, "WAR");
     expect(store().plan!.placements.map((p) => p.id)).toEqual(["b"]);
+  });
+});
+
+describe("party size", () => {
+  const light = makeTimeline({ id: "light-fight", partySize: 4 });
+  const full = makeTimeline({ id: "full-fight" });
+  const original = storeDeps.fetchTimeline;
+  beforeEach(() => {
+    usePlanStore.setState({ index: null });
+    storeDeps.fetchTimeline = async (id) => (id === light.id ? light : full);
+  });
+  afterEach(() => {
+    storeDeps.fetchTimeline = original;
+  });
+
+  test("switching between 4- and 8-player fights swaps the party and keeps a valid slot", async () => {
+    store().selectSlot(6);
+    await store().selectFight(light.id);
+    expect(store().plan!.party.map((m) => m.job)).toEqual(DEFAULT_LIGHT_PARTY);
+    expect(store().selectedSlot).toBe(0);
+    store().setJob(1, "WHM");
+    store().newPlan();
+    expect(store().plan!.party[1]!.job).toBe("WHM");
+    await store().selectFight(full.id);
+    expect(store().plan!.party).toHaveLength(8);
+  });
+
+  test("a plan with the wrong party size is refused", async () => {
+    expect(await store().loadPlan(makeDefaultPlan(light.id), { source: "shared" })).toBe(false);
+    expect(store().notice?.title).toContain("needs 4");
+  });
+
+  test("retargeting wraps at the party size", async () => {
+    await store().selectFight(light.id);
+    store().upsertPlacement({ id: "a", slot: 0, skillId: "intervention", tSec: 5, targetSlot: 3 });
+    store().retargetSelected(1);
+    expect(store().plan!.placements[0]!.targetSlot).toBeUndefined();
   });
 });
 

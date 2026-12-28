@@ -46,15 +46,6 @@ export function resolveGear(settings?: Partial<PlanSettings>, defaults?: Timelin
   };
 }
 
-/**
- * Always-on role traits that reduce damage taken. They aren't placeable skills;
- * the engine applies them to every hit on that role and lists them in the
- * breakdown. Tank Mastery (trait 317–320): "Reduces damage taken by 20%", level 1.
- */
-export const ROLE_TRAIT_MIT: Partial<Record<Role, { id: string; name: string; pct: number }>> = {
-  tank: { id: "tank-mastery", name: "Tank Mastery", pct: 0.2 },
-};
-
 /** Read-only skill lookup the engine needs; implemented by data/jobs. */
 export interface SkillCatalog {
   byId: ReadonlyMap<string, Skill>;

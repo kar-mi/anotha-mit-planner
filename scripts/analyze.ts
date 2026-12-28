@@ -122,10 +122,9 @@ async function main(args: ReturnType<typeof readArgs>) {
   await Bun.write(damagePath, `${JSON.stringify(damage, null, 2)}\n`);
   const after = await rateLimit(token);
   console.log(`Used ${(after.pointsSpentThisHour - before.pointsSpentThisHour).toFixed(1)} FFLogs points.`);
-  if (damage.partySize === 4) console.warn("Note: this is a 4-player fight; the planner only supports 8-player parties.");
   console.log(`
 Next:
-  bun run import-timeline ${show(castsPath)} --id ${slug} --name "${encounter.name} (${phaseLabel(phase)})" --boss <boss> --category <category>
+  bun run import-timeline ${show(castsPath)} --id ${slug} --name "${encounter.name} (${phaseLabel(phase)})" --boss <boss> --category <category>${damage.partySize === 4 ? " --party-size 4" : ""}
   bun run import-damage ${show(damagePath)} --id ${slug} --dry-run`);
 }
 

@@ -121,6 +121,26 @@ describe("summarizeDamage", () => {
     expect(joined.map((r) => [r.tRel, r.hitsPerTarget, r.unmitigated.median])).toEqual([[20, 3, 110], [60, 1, 130]]);
   });
 
+  test("splits tank and non-tank medians", () => {
+    const { rows } = analyze(PARTY.map((id) => hit(20, 30, id, id <= 2 ? 70 : 100)));
+    expect(rows.find((r) => r.abilityGameID === 30)).toMatchObject({ tankMedian: 70, tankN: 2, nonTankMedian: 100, nonTankN: 6 });
+  });
+
+  test("ignores DoT ticks that share a moment with another DoT", () => {
+    const tick = (t: number, id: number, amount: number) => hit(t, id, 5, amount, { tick: true, amount });
+    const [burns] = rowsOf([tick(20, 40, 50), tick(20, 60, 50), tick(23, 40, 99)], 40, { joinDots: true });
+    expect(burns).toMatchObject({ hitsPerTarget: 2, unmitigated: { median: 99, n: 1 } });
+  });
+
+  test("detects DoTs that ignore mitigation", () => {
+    const ticks = (landed: (mult: number) => number) => Array.from({ length: 24 }, (_, i) => {
+      const multiplier = 1 - (i % 4) / 10;
+      return hit(20 + i * 3, 40, 5, Math.round(landed(multiplier) / multiplier), { tick: true, amount: landed(multiplier), multiplier });
+    });
+    expect(rowsOf(ticks(() => 700), 40, { joinDots: true })[0]).toMatchObject({ ignoresMitigation: true, unmitigated: { median: 700 } });
+    expect(rowsOf(ticks((m) => 700 * m), 40, { joinDots: true })[0]!.ignoresMitigation).toBeUndefined();
+  });
+
   test("max HP ignores a short buff", () => {
     const buffed = hit(40, 10, 1, 100, { targetResources: { maxHitPoints: 360_000 } });
     const { jobHp, roleHp } = analyze([buffed]);

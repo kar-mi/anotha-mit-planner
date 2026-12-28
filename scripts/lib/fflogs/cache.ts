@@ -9,6 +9,9 @@ export interface RawEvent {
   sourceID?: number;
   targetID?: number;
   targetResources?: { maxHitPoints?: number };
+  /** Damage that got past mitigation and shields. */
+  amount?: number;
+  absorbed?: number;
   unmitigatedAmount?: number;
   multiplier?: number;
   tick?: boolean;

@@ -10,6 +10,7 @@ Static fight timelines. Each `<id>.json` is validated against `TimelineSchema` i
   "boss": "Kefka",
   "category": "dawntrail-ultimate",  // must match the index.json category
   "level": 100,                      // gates which skills/levels are available
+  "partySize": 8,                    // optional: 4 or 8 (default 8)
   "durationSec": 189,                // enrage / end of the timeline
   "source": { "logs": 30, "encounterId": 1085, "generatedFrom": "...", "generatedAt": "2026-12-16" },
   "phases": [{ "name": "P2", "startSec": 190 }],   // optional
@@ -30,6 +31,8 @@ Static fight timelines. Each `<id>.json` is validated against `TimelineSchema` i
       "damageType": "magical",       // physical | magical | darkness (optional until known)
       "targets": "mt",               // party | mt | ot | tanks | random | none
       "unmitigatedDamage": 250000,   // per target per hit; median FFLogs unmitigatedAmount (optional)
+      "tankUnmitigatedDamage": 180000, // optional: tanks' value, when tanks and others are both hit
+      "ignoresMitigation": true,     // optional: fixed damage (some DoTs)
       "hits": 1,                     // optional multi-hit count
       "note": "...",                 // optional
       "placeholder": true            // optional: damage fields are stand-ins, not real data

@@ -12,6 +12,8 @@ const DAMAGE_TYPE_CODES: Record<number, DamageType> = { 128: "physical", 1024: "
 const COMBINED_DOTS = 500000;
 /** The same ability hitting again more than this many seconds later is a separate row. */
 const HIT_GAP_SEC = 2;
+/** Solo ticks needed before judging whether a DoT ignores mitigation. */
+const MIN_FIXED_SAMPLES = 20;
 /** DoT ticks are 3 s apart; a longer gap means a new application. */
 const TICK_GAP_SEC = 4.5;
 
@@ -30,8 +32,10 @@ interface Hit {
   role: Role | undefined;
   /** Undefined for non-tanks, or when no tank took auto-attacks. */
   isMt: boolean | undefined;
-  /** Undefined when fully absorbed or taken with a vulnerability debuff. */
+  /** Undefined when fully absorbed, taken with a vulnerability debuff, or a DoT tick shared with other DoTs. */
   unmitigated: number | undefined;
+  /** Damage after mitigation, before shields. Only for DoT ticks that landed alone. */
+  landed: number | undefined;
   tick: boolean;
   /** Ticks this entry stands for when DoTs are joined. */
   count: number;
@@ -87,17 +91,25 @@ export function summarizeDamage(
     for (const e of events) if (isAuto(e.abilityGameID) && roleOf(e.targetID) === "tank") autos.set(e.targetID, (autos.get(e.targetID) ?? 0) + 1);
     const mt = [...autos].sort((a, b) => b[1] - a[1])[0]?.[0];
 
+    // When several DoTs tick on a player at once, FFLogs splits the total evenly between them,
+    // whatever each one really did. Only ticks that landed alone can be measured.
+    const ticksAt = new Map<string, number>();
+    const tickKey = (e: RawEvent) => `${e.targetID}:${e.timestamp}`;
+    for (const e of events) if (e.tick) ticksAt.set(tickKey(e), (ticksAt.get(tickKey(e)) ?? 0) + 1);
+
     const hpByPlayer = new Map<number, number[]>();
     for (const e of events) {
       if (e.targetResources?.maxHitPoints) push(hpByPlayer, e.targetID, e.targetResources.maxHitPoints);
       if (isAuto(e.abilityGameID)) continue;
       const role = roleOf(e.targetID);
+      const shared = e.tick === true && ticksAt.get(tickKey(e))! > 1;
       push(hitsByAbility, e.abilityGameID, {
         log, role,
         tRel: (e.timestamp - log.fight.phaseStart) / 1000,
         targetID: e.targetID,
         isMt: role === "tank" && mt !== undefined ? e.targetID === mt : undefined,
-        unmitigated: (e.multiplier ?? 1) > 1 ? undefined : e.unmitigatedAmount,
+        unmitigated: shared || (e.multiplier ?? 1) > 1 ? undefined : e.unmitigatedAmount,
+        landed: e.tick && !shared ? (e.amount ?? 0) + (e.absorbed ?? 0) : undefined,
         tick: e.tick === true,
         count: 1,
       });
@@ -113,10 +125,13 @@ export function summarizeDamage(
   const rows: AnalyzedDamageRow[] = [];
   for (const [id, hits] of hitsByAbility) {
     const codes = typeCodes.get(id);
+    const fixed = ignoresMitigation(hits);
+    if (fixed) for (const h of hits) h.unmitigated = h.landed;
     const base = {
       abilityGameID: id,
       abilityName: names.get(id) ?? `ability#${id}`,
       damageType: (codes && DAMAGE_TYPE_CODES[mode(codes)]) ?? ("unknown" as const),
+      ...(fixed ? { ignoresMitigation: true as const } : {}),
     };
     const sorted = (opts.joinDots ? joinTicks(hits) : hits).sort((a, b) => a.tRel - b.tRel);
     for (const cluster of timeClusters(sorted, HIT_GAP_SEC)) rows.push({ ...base, ...summarizeHits(cluster, partySize) });
@@ -126,6 +141,17 @@ export function summarizeDamage(
   const hpByRole = new Map<Role, number[]>();
   for (const [job, values] of hpByJob) for (const v of values) push(hpByRole, JOB_ROLE[job], v);
   return { partySize, rows, jobHp: summarizeHp(hpByJob), roleHp: summarizeHp(hpByRole) };
+}
+
+/**
+ * Whether a DoT does fixed damage. FFLogs always divides by the active mitigation, so a DoT that
+ * ignores it lands for a steady amount while its `unmitigatedAmount` spreads out.
+ */
+function ignoresMitigation(hits: Hit[]): boolean {
+  const solo = hits.filter((h) => h.landed && h.unmitigated);
+  if (solo.length < MIN_FIXED_SAMPLES) return false;
+  const spread = (values: number[]) => (quantile(values, 0.75) - quantile(values, 0.25)) / median(values);
+  return spread(solo.map((h) => h.landed!)) < spread(solo.map((h) => h.unmitigated!)) / 2;
 }
 
 /** One entry per DoT application per target: first tick's time, mean measured tick, tick count. */
@@ -162,6 +188,9 @@ function summarizeHits(cluster: Hit[], partySize: number) {
   const mtKnown = tankHits.filter((h) => h.isMt !== undefined);
   const mtShare = mtKnown.length ? share(mtKnown.filter((h) => h.isMt).length, mtKnown.length) : undefined;
   const values = measured(cluster);
+  // Tanks take a different amount from the same hit (Tank Mastery, armor), so keep them apart.
+  const tankValues = measured(tankHits);
+  const nonTankValues = measured(cluster.filter((h) => h.role !== "tank"));
 
   return {
     tRel: round(median(logHits.map((hits) => hits[0]!.tRel)), 2),
@@ -181,6 +210,8 @@ function summarizeHits(cluster: Hit[], partySize: number) {
           n: values.length,
         }
       : { median: 0, p25: 0, p75: 0, max: 0, n: 0 },
+    ...(tankValues.length ? { tankMedian: Math.round(median(tankValues)), tankN: tankValues.length } : {}),
+    ...(nonTankValues.length ? { nonTankMedian: Math.round(median(nonTankValues)), nonTankN: nonTankValues.length } : {}),
     byRole: Object.fromEntries(ROLES.map((role) => {
       const v = measured(cluster.filter((h) => h.role === role));
       return [role, v.length ? Math.round(median(v)) : null];
@@ -202,9 +233,9 @@ function suggest(s: {
   partySize: number; targets: number; tankOnlyLogs: number; tankPresentLogs: number;
   mtShare: number | undefined; tick: boolean; damagingShare: number;
 }): DamageRow["suggested"] {
+  if (s.tick) return { kind: "dot", targets: "party", confidence: "high" };
   // Mostly 0-damage hits (gazes, failable checks): only failures took damage, so not a planned hit.
   if (s.damagingShare < 0.25) return { kind: "info", targets: "none", confidence: "high" };
-  if (s.tick) return { kind: "dot", targets: "party", confidence: "high" };
   // In a full party, allow for one player dead or untargetable.
   if (s.targets >= (s.partySize === 8 ? 7 : s.partySize)) return { kind: "raidwide", targets: "party", confidence: "high" };
   if (s.tankOnlyLogs >= 0.8) {

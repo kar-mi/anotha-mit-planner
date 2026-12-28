@@ -98,6 +98,17 @@ describe("applyDamage", () => {
   });
 });
 
+test("keeps a separate tank value when tanks and others are hit, and the tank value on tankbusters", () => {
+  const split = { tankMedian: 80, tankN: 50, nonTankMedian: 110, nonTankN: 150, unmitigated: { median: 105, n: 200 } };
+  const run = (extra: Partial<DamageRow>) =>
+    applyDamage({ ...timeline, events: [ev("a-1", 10, "A", 1)] }, { ...damage, rows: [row(10, "A", 1, { ...split, ...extra })] }).timeline.events[0]!;
+  expect(run({})).toMatchObject({ unmitigatedDamage: 110, tankUnmitigatedDamage: 80 });
+  expect(run({ tankN: 3 }).tankUnmitigatedDamage).toBeUndefined();
+  const buster = run({ suggested: { kind: "tankbuster", targets: "mt", confidence: "high" }, ignoresMitigation: true });
+  expect(buster).toMatchObject({ unmitigatedDamage: 80, ignoresMitigation: true });
+  expect(buster.tankUnmitigatedDamage).toBeUndefined();
+});
+
 test("eventAbilityIds reads variant notes", () => {
   expect([...eventAbilityIds(ev("x-1", 0, "X", 5, { note: "variants: 5, 6, 7" }))]).toEqual([5, 6, 7]);
 });

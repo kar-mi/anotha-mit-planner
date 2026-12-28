@@ -2,19 +2,14 @@
 
 Assumptions in the damage model that haven't been checked against real data yet. Each entry says what the app assumes now, why it matters, and how to settle it. When one is settled, update the code or data and move it to **Settled** with the answer.
 
-## Is FFLogs' `unmitigatedAmount` before Tank Mastery?
-**Assumed now:** yes. Tanks always get Tank Mastery's 20% reduction on top of a timeline's `unmitigatedDamage` (`ROLE_TRAIT_MIT` in `shared/jobs.ts`). The hit breakdown lists it as "Tank Mastery 20% (trait)".
-
-**Why it matters:** if FFLogs already strips the trait out of `unmitigatedAmount`, tankbusters are counted 20% too low. Dancing Mad's Revolting Ruin III is about 980k.
-
-**How to check:** in the same logs, compare `unmitigatedAmount` on tanks with non-tanks for one raidwide, such as Light of Judgment.
-- About equal: the value is before the trait, which is the current model.
-- Tanks about 80% of the others: the trait is already included. Remove the tank entry from `ROLE_TRAIT_MIT`, or scale tank damage.
-
 ## Shield HP per potency
 **Assumed now:**
 - Healers: about 80 HP per potency.
 - Tanks: about 50 HP per potency.
+
+This covers fights without measured values. The Final Verse (Quantum 40) uses measured ones: 68 and 52.
+
+**A first look at Dancing Mad logs suggests both are too low:** about 84–87 for healers (Eukrasian Prognosis II, Holos) and 65–72 for tanks (Stem the Tide). That was 25 clears, without separating out healing buffs, so nothing has been changed yet.
 
 These come from the heal formula with 7.5x BiS stats (see [data/jobs/README.md](../data/jobs/README.md)). The level-100 healing coefficient isn't published, so it was taken from level 90.
 
@@ -34,8 +29,8 @@ These come from the heal formula with 7.5x BiS stats (see [data/jobs/README.md](
 
 **How to check:** in a log, count how many times the barrier status is reapplied before the stacks run out.
 
-## Whose max HP do Shake It Off and Improvised Finish use?
-**Assumed now:** the target's ("15% of maximum HP"). Divine Veil uses the caster's max HP, as its tooltip says ("your maximum HP").
+## Whose max HP does Improvised Finish use?
+**Assumed now:** the target's, like Shake It Off.
 
 **How to check:** in a log, compare the shield sizes on a tank and on a DPS from the same cast.
 
@@ -46,4 +41,5 @@ These come from the heal formula with 7.5x BiS stats (see [data/jobs/README.md](
 
 ## Settled
 - **Max HP per role:** the FFLogs medians over 100 Dancing Mad clears agree with the BiS-based defaults within 0.4% (see [timeline-data.md](timeline-data.md)).
-- **Tank Mastery value:** 20% for all four tanks from level 1. This is from the game's trait text (XIVAPI Trait 317–320).
+- **Tank Mastery:** already included in FFLogs' `unmitigatedAmount`, so the planner doesn't apply it. On the same hit, FFLogs gives a tank and a DPS the same `multiplier`, and tanks show about 65% (Dancing Mad P1) to 75% (Quantum 40) of the non-tank value.
+- **Shake It Off** uses the target's max HP: its shields in Quantum 40 logs are 15% of each role's max HP. **Divine Veil** uses the caster's: 10% of the Paladin's on everyone.

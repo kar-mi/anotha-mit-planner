@@ -9,6 +9,16 @@
           "name": "Dancing Mad (P1)"
         }
       ]
+    },
+    {
+      "id": "deep-dungeon-quantum",
+      "name": "Deep Dungeon (Quantum)",
+      "timelines": [
+        {
+          "id": "final-verse-q40",
+          "name": "The Final Verse (Quantum 40)"
+        }
+      ]
     }
   ]
 }

@@ -33,7 +33,7 @@ GCD shields come from a heal potency and a barrier percentage. For example, Adlo
   - The same effect doesn't stack on one target. Two Reprisals or two Addles count once.
   - Effects in the same group don't stack with each other. For mits, only the strongest counts, and the damage breakdown lists the rest as "doesn't stack". For shields, the newest overwrites the older one.
   - Groups: Troubadour / Tactician / Shield Samba; Kerachole / Taurochole; Scholar's Galvanize / Sage's Eukrasian shields.
-- **Role traits:** tanks always have Tank Mastery's 20% (`ROLE_TRAIT_MIT` in `shared/jobs.ts`). It isn't a placeable skill, and the hit breakdown lists it as "(trait)".
+- **Tank Mastery** isn't modelled as a skill or a reduction: FFLogs' `unmitigatedAmount`, which timelines use, already includes it.
 - **Conditional effects** (`requiresCasterActive`): Intervention's extra 10% applies only if the Paladin's Rampart or Guardian is active when it's cast.
 
 ## Gear: max HP and shield HP per potency

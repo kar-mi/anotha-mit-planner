@@ -64,7 +64,7 @@ for (const { id, row, lowConfidence } of report.filled) {
   const e = timeline.events.find((x) => x.id === id)!;
   console.log(
     `  ${e.tSec.toFixed(1).padStart(6)}  ${id.padEnd(28)} ${`${e.kind}/${e.targets}`.padEnd(20)} ${(e.damageType ?? "-").padEnd(9)} ` +
-      `${fmt(e.unmitigatedDamage!).padStart(10)}${e.hits ? ` x${e.hits}` : ""}  <- ${row.abilityName} (${row.abilityGameID}) @${row.tRel}` +
+      `${fmt(e.unmitigatedDamage!).padStart(10)}${e.tankUnmitigatedDamage ? ` (tank ${fmt(e.tankUnmitigatedDamage)})` : ""}${e.hits ? ` x${e.hits}` : ""}${e.ignoresMitigation ? " fixed" : ""}  <- ${row.abilityName} (${row.abilityGameID}) @${row.tRel}` +
       (lowConfidence ? "  [check kind/targets]" : ""),
   );
 }

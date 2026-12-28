@@ -132,11 +132,11 @@ describe("computeHit", () => {
   test("max HP buffs raise effective HP and survival threshold", () => {
     const plan = planWith([place(0, "hpup", 95)]);
     plan.party[0]!.maxHp = 300_000;
-    // 400k × 0.8 (Tank Mastery) = 320k: survives on 360k, not on 300k.
-    const t = computeHit(ev({ unmitigatedDamage: 400_000, targets: "mt" }), plan, testCatalog).targets[0]!;
+    // 320k: survives on 360k, not on 300k.
+    const t = computeHit(ev({ unmitigatedDamage: 320_000, targets: "mt" }), plan, testCatalog).targets[0]!;
     expect(t.effectiveMaxHp).toBe(360_000);
     expect(t.survives).toBe(true);
-    const without = computeHit(ev({ unmitigatedDamage: 400_000, targets: "mt" }), planWith([], { party: plan.party }), testCatalog).targets[0]!;
+    const without = computeHit(ev({ unmitigatedDamage: 320_000, targets: "mt" }), planWith([], { party: plan.party }), testCatalog).targets[0]!;
     expect(without.survives).toBe(false);
   });
 
@@ -183,19 +183,24 @@ describe("computeTimeline", () => {
   });
 });
 
-describe("role traits", () => {
-  test("tanks always have Tank Mastery's 20%, listed as a trait; other roles don't", () => {
-    const r = computeHit(ev(), makePlan(), testCatalog);
-    expect(r.targets[0]!.afterMit).toBe(80_000);
-    expect(r.targets[0]!.mitPct).toBeCloseTo(0.2, 10);
-    expect(r.targets[0]!.mitigations).toEqual([{ skillId: "tank-mastery", skillName: "Tank Mastery", casterSlot: 0, pct: 0.2, trait: true }]);
-    expect(r.targets[1]!.afterMit).toBe(80_000);
-    expect(r.targets[2]).toMatchObject({ afterMit: 100_000, mitigations: [] });
+describe("tank damage", () => {
+  test("Tank Mastery isn't applied again: FFLogs values already include it", () => {
+    const r = computeHit(ev({ targets: "mt" }), makePlan(), testCatalog);
+    expect(r.targets[0]).toMatchObject({ afterMit: 100_000, mitPct: 0, mitigations: [] });
   });
 
-  test("Tank Mastery multiplies with placed mits", () => {
-    const plan = planWith([place(0, "wall", 95)]);
-    expect(computeHit(ev({ targets: "mt" }), plan, testCatalog).targets[0]!.afterMit).toBe(48_000); // 0.8 × 0.6
+  test("tanks use tankUnmitigatedDamage, everyone else unmitigatedDamage", () => {
+    const plan = planWith([place(0, "rep", 95)]);
+    const r = computeHit(ev({ tankUnmitigatedDamage: 500_000, hits: 2 }), plan, testCatalog);
+    expect(r.targets.map((t) => t.unmitigated)).toEqual([1_000_000, 1_000_000, ...Array(6).fill(200_000)]);
+    expect(r.targets[0]!.afterMit).toBe(900_000);
+  });
+
+  test("ignoresMitigation: mits do nothing, shields still absorb", () => {
+    const plan = planWith([place(0, "rep", 95), place(0, "veil", 95)]);
+    plan.party[0]!.maxHp = 300_000;
+    const t = computeHit(ev({ ignoresMitigation: true }), plan, testCatalog).targets[4]!;
+    expect(t).toMatchObject({ mitigations: [], afterMit: 100_000, shieldAbsorbed: 30_000, taken: 70_000 });
   });
 });
 
@@ -235,12 +240,12 @@ describe("stacking", () => {
 
   test("conditional effect needs the caster's buff active at cast time", () => {
     const withWall = planWith([place(0, "wall", 90), place(0, "interv", 95, 1)]);
-    // On the OT, after Tank Mastery's 20%.
-    expect(computeHit(ev({ targets: "ot" }), withWall, testCatalog).targets[0]!.afterMit).toBe(64_800);
+    // On the OT.
+    expect(computeHit(ev({ targets: "ot" }), withWall, testCatalog).targets[0]!.afterMit).toBe(81_000);
     const without = planWith([place(0, "interv", 95, 1)]);
-    expect(computeHit(ev({ targets: "ot" }), without, testCatalog).targets[0]!.afterMit).toBe(72_000);
+    expect(computeHit(ev({ targets: "ot" }), without, testCatalog).targets[0]!.afterMit).toBe(90_000);
     const wallAfter = planWith([place(0, "wall", 96), place(0, "interv", 95, 1)]);
-    expect(computeHit(ev({ targets: "ot" }), wallAfter, testCatalog).targets[0]!.afterMit).toBe(72_000);
+    expect(computeHit(ev({ targets: "ot" }), wallAfter, testCatalog).targets[0]!.afterMit).toBe(90_000);
   });
 });
 
@@ -261,10 +266,10 @@ describe("with real job data", () => {
 
   test("Intervention gets +10% under the Paladin's Rampart", () => {
     const plan = planWith([place(0, "rampart", 90), place(0, "intervention", 95, 1)]);
-    // At 100s the 4s Knight's Resolve has ended: 10% + 10% bonus remain, on top of Tank Mastery.
-    expect(computeHit(ev({ targets: "ot" }), plan, CATALOG).targets[0]!.afterMit).toBe(64_800);
+    // At 100s the 4s Knight's Resolve has ended: 10% + 10% bonus remain.
+    expect(computeHit(ev({ targets: "ot" }), plan, CATALOG).targets[0]!.afterMit).toBe(81_000);
     const noRampart = planWith([place(0, "intervention", 95, 1)]);
-    expect(computeHit(ev({ targets: "ot" }), noRampart, CATALOG).targets[0]!.afterMit).toBe(72_000);
+    expect(computeHit(ev({ targets: "ot" }), noRampart, CATALOG).targets[0]!.afterMit).toBe(90_000);
   });
 
   test("Reprisal + Addle on a magical raidwide = ×0.81", () => {
