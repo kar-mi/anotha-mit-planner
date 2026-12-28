@@ -21,6 +21,11 @@ export function snapTo(t: number, step: number, mode: "round" | "floor" = "round
   return snap(n * step);
 }
 
+/** Width in px of a span starting at `from`, cut off at the end of the fight. 0 if it starts at or after the end. */
+export function clippedWidth(from: number, to: number, endSec: number, pxPerSec: number): number {
+  return Math.max(0, Math.min(to, endSec) - from) * pxPerSec;
+}
+
 export interface PhaseSpan {
   name: string;
   startSec: number;

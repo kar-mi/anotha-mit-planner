@@ -1,5 +1,6 @@
 import { type CSSProperties, useEffect, useMemo, useRef } from "react";
 import { Tooltip } from "@primer/react";
+import { FlagIcon } from "@primer/octicons-react";
 import { validatePlan } from "../../../shared/cooldowns.ts";
 import type { HitResult } from "../../../shared/mitigation.ts";
 import type { EventKind } from "../../../shared/types.ts";
@@ -29,6 +30,7 @@ const MARKER_SHAPE: Record<EventKind, string> = {
 
 /** Rough widths, used to hide tick labels that a phase label would cover. */
 const TICK_LABEL_W = 36;
+const END_ICON_SIZE = 16;
 const phaseLabelW = (name: string) => name.length * 7 + 12;
 
 /** Repeating 1px lines every `minor` and `major` seconds, aligned so a line falls on t = 0. */
@@ -103,7 +105,10 @@ export function Timeline({ results }: { results: Map<string, HitResult> }) {
     const x = timeToX(p.startSec, prepullSec, pxPerSec);
     return { ...p, x, width: Math.min(phaseLabelW(p.name), timeToX(p.endSec, prepullSec, pxPerSec) - x) };
   });
-  const tickCovered = (x: number) => phases.some((p) => x < p.x + p.width && x + TICK_LABEL_W > p.x);
+  const endX = timeToX(timeline.durationSec, prepullSec, pxPerSec);
+  const endLabel = `Fight ends at ${fmtTime(timeline.durationSec, 0)}`;
+  const tickCovered = (x: number) =>
+    phases.some((p) => x < p.x + p.width && x + TICK_LABEL_W > p.x) || x + TICK_LABEL_W > endX - END_ICON_SIZE / 2;
   const gridLines = gridBackground(prepullSec, pxPerSec, minor, step);
 
   return (
@@ -131,6 +136,9 @@ export function Timeline({ results }: { results: Map<string, HitResult> }) {
                 {p.name}
               </span>
             ))}
+            <span className={styles.endIcon} style={{ left: endX }} title={endLabel}>
+              <FlagIcon size={END_ICON_SIZE} aria-label={endLabel} />
+            </span>
           </div>
         </div>
 
@@ -180,6 +188,7 @@ export function Timeline({ results }: { results: Map<string, HitResult> }) {
             member={m}
             plan={plan}
             trackWidth={trackWidth}
+            endSec={timeline.durationSec}
             pxPerSec={pxPerSec}
             selected={m.slot === selectedSlot}
             violations={violations}
@@ -189,6 +198,7 @@ export function Timeline({ results }: { results: Map<string, HitResult> }) {
 
         {/* guides: one per damaging event, plus the active one if it was picked from the table */}
         <div className={styles.guides} style={{ left: LABEL_W, width: trackWidth }}>
+          <span className={styles.fightEnd} style={{ left: endX }} />
           {phases.map((p) => (
             <span key={`phase-${p.startSec}`} className={styles.phaseLine} style={{ left: p.x }} />
           ))}

@@ -117,6 +117,29 @@
   border-left: 2px solid var(--borderColor-done-emphasis);
 }
 
+/* Double red line where the fight ends. */
+.tl-fightEnd {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-sizing: content-box;
+  width: 3px;
+  border: solid var(--borderColor-danger-emphasis);
+  border-width: 0 2px;
+}
+
+/* Flag in the ruler, centred on the 7px double line. */
+.tl-endIcon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  color: var(--fgColor-danger);
+  transform: translateX(calc(-50% + 3.5px));
+}
+
 /* ---------- grid lines ---------- */
 .tl-gridLines {
   position: absolute;
