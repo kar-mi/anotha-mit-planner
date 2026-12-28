@@ -11,6 +11,8 @@ bun run build      # -> dist/
 bun run preview    # http://localhost:4173/anotha-mit-planner/
 ```
 
+To add a fight or update its damage from FFLogs, see [docs/timeline-data.md](docs/timeline-data.md).
+
 ## Deployment
 `.github/workflows/pages.yml` typechecks, tests and builds on every push and pull request. It deploys `dist/` to GitHub Pages on pushes to `main`. To enable it, go to **Settings → Pages → Source** and select **GitHub Actions**.
 

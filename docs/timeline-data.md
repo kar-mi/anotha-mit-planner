@@ -10,7 +10,7 @@ Every timeline is built from [FFLogs](https://www.fflogs.com) reports of the **t
 - Casts seen in fewer than half the logs are dropped.
 - Same-named casts within 1.5 s are one event. Mirrored or alternate versions are listed as `variants:` in `note`.
 
-**Damage:** this comes from the players' damage-taken events (`damage`, not `calculateddamage`). Boss auto-attacks are left out.
+**Damage:** this comes from the players' damage-taken events (`damage`, not `calculateddamage`). Boss auto-attacks are left out, and so is FFLogs' combined-DoTs entry (ability 500000), which repeats the other DoT ticks.
 - `unmitigatedDamage` is the median `unmitigatedAmount` for each hit on each target. This is the damage before mitigation and shields.
   - A hit fully absorbed by a shield has no `unmitigatedAmount`, so it is skipped.
   - So are hits taken under a vulnerability debuff (`multiplier` above 1).
@@ -27,6 +27,28 @@ Every timeline is built from [FFLogs](https://www.fflogs.com) reports of the **t
 - Damage is matched to events by ability id (including the variant ids) first, then by name, within −3 s to +15 s of the cast.
 - A match must appear in at least half the logs, so avoidable AoEs that clipped a few players don't count as damage.
 - Events with no measurable damage are `kind: "info"`, `targets: "none"`, and drop out of the damage table.
+
+## Adding a fight
+**Set up FFLogs access (once):**
+1. Create an API client at <https://www.fflogs.com/api/clients/>. The redirect URL isn't used, and "Public Client" must stay unticked.
+2. Copy `.env.example` to `.env` in the main checkout and fill in the client id and secret. Git ignores `.env`; never commit it.
+
+Git worktrees use the main checkout's `.env` automatically. A `.env` in the worktree itself takes priority.
+
+**Analyze a phase:**
+```sh
+bun run analyze --raid "dancing mad" --phase 1
+```
+This writes a cast summary and a damage summary to `.fflogs/out/`, then prints the import commands from the next section to run on them.
+
+- If the name matches several encounters, pass `--encounter <id>` instead. The error lists the ids.
+- `--phase 0` covers the whole fight, for encounters without FFLogs phases.
+- `--logs 8` is a cheap first try. Use the default 100 for real data.
+- `--join-dots` makes one row per DoT application instead of one per tick.
+- `--difficulty` and `--page` choose which rankings to use.
+- The planner only supports 8-player parties, although 4-player fights can be analyzed.
+
+**API cost:** FFLogs allows a limited number of points an hour (usually 3,600). A new log costs about 6, or more for a whole fight, and the script stops before fetching if there aren't enough left. Fetched logs are cached in `.fflogs/cache/`, so re-runs and interrupted runs don't pay twice. The cache can be deleted at any time.
 
 ## Updating a timeline
 ```sh
