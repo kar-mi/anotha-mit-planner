@@ -7,7 +7,7 @@ import { CATALOG, JOB_INFO } from "../../../data/jobs/index.ts";
 import { ROLE_BG } from "../../lib/colors.ts";
 import { abbrev, fmtTime, longestEffect, skillSummary } from "../../lib/format.ts";
 import { usePlanStore } from "../../state/planStore.ts";
-import { LANE_PAD, LABEL_W, ROW_H, timeToX } from "./layout.ts";
+import { clippedWidth, LANE_PAD, LABEL_W, ROW_H, timeToX } from "./layout.ts";
 import { scoped } from "../../lib/scopedClasses.ts";
 import { SkillIcon } from "../SkillIcon.tsx";
 
@@ -25,12 +25,14 @@ interface BarProps {
   placement: Placement;
   row: number;
   plan: Plan;
+  /** End of the fight; bars are cut off here. */
+  endSec: number;
   pxPerSec: number;
   invalid: string[];
   selected: boolean;
 }
 
-function PlacementBar({ placement, row, plan, pxPerSec, invalid, selected }: BarProps) {
+function PlacementBar({ placement, row, plan, endSec, pxPerSec, invalid, selected }: BarProps) {
   const skill = CATALOG.byId.get(placement.skillId);
   const data: PlacementDragData = { type: "placement", placementId: placement.id };
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: `placement:${placement.id}`, data });
@@ -38,7 +40,7 @@ function PlacementBar({ placement, row, plan, pxPerSec, invalid, selected }: Bar
   if (!skill) return null;
 
   const left = timeToX(placement.tSec, plan.settings.prepullSec, pxPerSec);
-  const width = Math.max(6, longestEffect(skill) * pxPerSec);
+  const width = Math.max(6, clippedWidth(placement.tSec, placement.tSec + longestEffect(skill), endSec, pxPerSec));
   const caster = plan.party.find((m) => m.slot === placement.slot);
   const target = placement.targetSlot !== undefined && placement.targetSlot !== placement.slot ? placement.targetSlot : undefined;
   const iconSize = ROW_H - 10;
@@ -91,13 +93,15 @@ interface LaneProps {
   member: PartyMember;
   plan: Plan;
   trackWidth: number;
+  /** End of the fight; bars and recasts are cut off here. */
+  endSec: number;
   pxPerSec: number;
   selected: boolean;
   violations: Map<string, string[]>;
   selectedPlacementId: string | null;
 }
 
-export function Lane({ member, plan, trackWidth, pxPerSec, selected, violations, selectedPlacementId }: LaneProps) {
+export function Lane({ member, plan, trackWidth, endSec, pxPerSec, selected, violations, selectedPlacementId }: LaneProps) {
   const drop: LaneDropData = { slot: member.slot };
   const { setNodeRef, isOver } = useDroppable({ id: `lane:${member.slot}`, data: drop });
   const selectSlot = usePlanStore((s) => s.selectSlot);
@@ -132,7 +136,7 @@ export function Lane({ member, plan, trackWidth, pxPerSec, selected, violations,
               className={styles.recast}
               style={{
                 left: timeToX(from, prepullSec, pxPerSec),
-                width: (to - from) * pxPerSec,
+                width: clippedWidth(from, to, endSec, pxPerSec),
                 top: LANE_PAD + row * ROW_H + ROW_H - 8,
               }}
             />
@@ -144,6 +148,7 @@ export function Lane({ member, plan, trackWidth, pxPerSec, selected, violations,
             placement={p}
             row={rows.get(p.skillId) ?? 0}
             plan={plan}
+            endSec={endSec}
             pxPerSec={pxPerSec}
             invalid={violations.get(p.id) ?? []}
             selected={p.id === selectedPlacementId}

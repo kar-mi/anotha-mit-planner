@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { gridStep, snapTo } from "../src/components/Timeline/layout.ts";
+import { clippedWidth, gridStep, phaseSpans, snapTo } from "../src/components/Timeline/layout.ts";
 import { layoutMarkers, MARKER_SIZE } from "../src/lib/eventMarkers.ts";
 import type { TimelineEvent } from "../shared/types.ts";
 
@@ -27,6 +27,33 @@ describe("snapTo", () => {
     expect(snapTo(28, 1, "floor")).toBe(28);
     expect(snapTo(28.2, 0.5, "floor")).toBe(28);
     expect(snapTo(-2.5, 1, "floor")).toBe(-3);
+  });
+});
+
+describe("clippedWidth", () => {
+  test("cuts spans off at the end of the fight", () => {
+    expect(clippedWidth(10, 30, 100, 2)).toBe(40);
+    expect(clippedWidth(90, 510, 100, 2)).toBe(20);
+    expect(clippedWidth(100, 120, 100, 2)).toBe(0);
+    expect(clippedWidth(110, 120, 100, 2)).toBe(0);
+  });
+});
+
+describe("phaseSpans", () => {
+  test("no phases", () => {
+    expect(phaseSpans(undefined, 100)).toEqual([]);
+    expect(phaseSpans([], 100)).toEqual([]);
+  });
+
+  test("each phase ends where the next starts; the last ends with the timeline", () => {
+    expect(phaseSpans([{ name: "P1", startSec: 0 }, { name: "P2", startSec: 60 }], 100)).toEqual([
+      { name: "P1", startSec: 0, endSec: 60 },
+      { name: "P2", startSec: 60, endSec: 100 },
+    ]);
+  });
+
+  test("phases starting at or after the end are skipped", () => {
+    expect(phaseSpans([{ name: "P1", startSec: 0 }, { name: "P2", startSec: 100 }], 100)).toEqual([{ name: "P1", startSec: 0, endSec: 100 }]);
   });
 });
 

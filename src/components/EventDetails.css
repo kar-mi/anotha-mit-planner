@@ -6,6 +6,10 @@
   min-height: 8rem;
 }
 
+.ed-wrap {
+  overflow-x: auto;
+}
+
 .ed-table {
   width: 100%;
   border-collapse: collapse;

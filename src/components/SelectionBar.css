@@ -1,0 +1,24 @@
+.sb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--base-size-8);
+  padding: var(--base-size-8);
+  border: var(--borderWidth-thin) solid var(--borderColor-accent-emphasis);
+  border-radius: var(--borderRadius-medium);
+  background-color: var(--bgColor-accent-muted);
+}
+
+.sb-name {
+  flex: 1 1 10rem;
+  min-width: 0;
+  font-size: var(--text-body-size-small);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Targeted skills have more buttons: on narrow screens, give them their own line. */
+@media (max-width: 767.98px) {
+  .sb-targeted {
+    flex-basis: 100%;
+  }
+}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  DndContext, DragOverlay, PointerSensor, useSensor, useSensors,
+  DndContext, DragOverlay, MouseSensor, TouchSensor, useSensor, useSensors,
   type DragEndEvent, type DragStartEvent,
 } from "@dnd-kit/core";
 import { Banner, PageLayout, Spinner, Stack, Text } from "@primer/react";
@@ -13,15 +13,19 @@ import { EventDetails } from "./components/EventDetails.tsx";
 import { Header } from "./components/Header.tsx";
 import { OPEN_SHORTCUTS_EVENT } from "./components/ShortcutsDialog.tsx";
 import { PartyPanel } from "./components/PartyPanel.tsx";
+import { SelectionBar } from "./components/SelectionBar.tsx";
 import { SkillChip, SkillPalette, type PaletteDragData } from "./components/SkillPalette.tsx";
 import { SkillCatalogButton } from "./components/SkillCatalog.tsx";
 import { Timeline } from "./components/Timeline/Timeline.tsx";
 import type { LaneDropData, PlacementDragData } from "./components/Timeline/Lane.tsx";
 import { gridStep, snapTo, xToTime } from "./components/Timeline/layout.ts";
 import { isTargeted } from "./lib/format.ts";
+import { NARROW_QUERY, useNarrow } from "./lib/useNarrow.ts";
 import { newPlacementId, usePlanStore } from "./state/planStore.ts";
 
 type DragData = PaletteDragData | PlacementDragData;
+/** "skills" and "party" are tabs only on narrow screens; wider ones show them in the side pane. */
+type Tab = "skills" | "party" | "breakdown" | "table";
 
 function useKeyboardShortcuts() {
   useEffect(() => {
@@ -84,7 +88,9 @@ export function App() {
     return () => clearTimeout(t);
   }, [notice]);
 
-  const [tab, setTab] = useState<"breakdown" | "table">("breakdown");
+  const narrow = useNarrow();
+  const [tab, setTab] = useState<Tab>(() => (window.matchMedia(NARROW_QUERY).matches ? "skills" : "breakdown"));
+  const shownTab: Tab = !narrow && (tab === "skills" || tab === "party") ? "breakdown" : tab;
 
   const results = useMemo(() => {
     const map = new Map<string, HitResult>();
@@ -93,7 +99,9 @@ export function App() {
   }, [timeline, plan]);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
+    // Press and hold to drag, so a swipe that starts on a skill still scrolls.
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
   );
 
   const onDragStart = (e: DragStartEvent) => {
@@ -137,13 +145,15 @@ export function App() {
           <Header />
         </PageLayout.Header>
 
-        <PageLayout.Pane position="start" width="medium" aria-label="Party and skills">
-          <Stack gap="spacious">
-            <PartyPanel />
-            <SkillPalette />
-            <SkillCatalogButton />
-          </Stack>
-        </PageLayout.Pane>
+        {!narrow && (
+          <PageLayout.Pane position="start" width="medium" aria-label="Party and skills">
+            <Stack gap="spacious">
+              <PartyPanel />
+              <SkillPalette />
+              <SkillCatalogButton />
+            </Stack>
+          </PageLayout.Pane>
+        )}
 
         <PageLayout.Content width="full">
           <Stack gap="normal">
@@ -189,21 +199,46 @@ export function App() {
             )}
             {timeline && plan && plan.placements.length === 0 && (
               <Text as="p" size="small" className="fgColor-muted">
-                Pick a party member on the left, then drag their skills onto the timeline (or click a skill to place it). Hover
-                a boss ability to see the damage everyone takes; press <kbd>?</kbd> for keyboard shortcuts.
+                {narrow ? (
+                  <>
+                    Tap a party member's name on the timeline, tap a boss ability, then tap a skill below to place it just
+                    before that hit. Press and hold a skill to drag it.
+                  </>
+                ) : (
+                  <>
+                    Pick a party member on the left, then drag their skills onto the timeline (or click a skill to place it).
+                    Hover a boss ability to see the damage everyone takes; press <kbd>?</kbd> for keyboard shortcuts.
+                  </>
+                )}
               </Text>
             )}
             <Timeline results={results} />
+            <SelectionBar />
             {timeline && plan && (
               <UnderlinePanels
-                aria-label="Results"
-                value={tab}
-                onChange={({ value }) => setTab(value as "breakdown" | "table")}
+                aria-label={narrow ? "Skills, party and results" : "Results"}
+                value={shownTab}
+                onChange={({ value }) => setTab(value as Tab)}
               >
-                <UnderlinePanels.Tab value="breakdown">Hit breakdown</UnderlinePanels.Tab>
+                {narrow && <UnderlinePanels.Tab value="skills">Skills</UnderlinePanels.Tab>}
+                {narrow && <UnderlinePanels.Tab value="party">Party</UnderlinePanels.Tab>}
+                <UnderlinePanels.Tab value="breakdown">{narrow ? "Breakdown" : "Hit breakdown"}</UnderlinePanels.Tab>
                 <UnderlinePanels.Tab value="table" counter={[...results.values()].filter((r) => r.hasDamage).length}>
-                  Damage table
+                  {narrow ? "Damage" : "Damage table"}
                 </UnderlinePanels.Tab>
+                {narrow && (
+                  <UnderlinePanels.Panel value="skills">
+                    <Stack gap="normal">
+                      <SkillPalette />
+                      <SkillCatalogButton />
+                    </Stack>
+                  </UnderlinePanels.Panel>
+                )}
+                {narrow && (
+                  <UnderlinePanels.Panel value="party">
+                    <PartyPanel />
+                  </UnderlinePanels.Panel>
+                )}
                 <UnderlinePanels.Panel value="breakdown">
                   <EventDetails results={results} />
                 </UnderlinePanels.Panel>
