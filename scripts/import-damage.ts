@@ -12,6 +12,7 @@ import { relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { TimelineSchema } from "../shared/schema.ts";
 import { applyDamage, DEFAULT_DAMAGE_IMPORT, type DamageOutput } from "./lib/damageImport.ts";
+import { phaseLabel } from "./lib/phaseImport.ts";
 
 const { values, positionals } = parseArgs({
   args: Bun.argv.slice(2),
@@ -47,7 +48,7 @@ const placeholders = timeline.events.filter((e) => e.placeholder).length;
 const notes = (timeline.notes ?? []).filter((n) => !n.startsWith("Damage: ") && !(placeholders === 0 && n.startsWith("TODO: damage")));
 notes.push(
   `Damage: median FFLogs unmitigatedAmount per hit over ${damage.logs} top clears ` +
-    `(${damage.encounter.name} P${damage.phase}${damage.generatedAt ? `, ${damage.generatedAt}` : ""}).`,
+    `(${damage.encounter.name}${damage.phase === 0 ? "," : ""} ${phaseLabel(damage.phase)}${damage.generatedAt ? `, ${damage.generatedAt}` : ""}).`,
 );
 timeline.notes = notes;
 

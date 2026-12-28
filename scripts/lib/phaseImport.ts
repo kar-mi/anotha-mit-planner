@@ -38,6 +38,9 @@ export interface ImportOptions {
 export const slugify = (s: string) =>
   s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "unknown";
 
+/** Phase 0 means the whole fight. */
+export const phaseLabel = (phase: number) => (phase === 0 ? "whole fight" : `P${phase}`);
+
 const ANNOTATED_FIELDS = ["kind", "targets", "damageType", "unmitigatedDamage", "hits", "note", "placeholder"] as const;
 
 /**
@@ -110,7 +113,7 @@ export function convertPhaseTimeline(src: PhaseOutput, opts: ImportOptions, prev
     source: {
       logs: src.logs,
       encounterId: src.encounter.encounterId,
-      generatedFrom: `FFLogs top clears, cast events (${src.encounter.name} P${src.phase})`,
+      generatedFrom: `FFLogs top clears, cast events (${src.encounter.name}${src.phase === 0 ? "," : ""} ${phaseLabel(src.phase)})`,
       generatedAt: opts.generatedAt,
     },
     events,

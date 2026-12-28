@@ -10,6 +10,7 @@
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "validate": "bun scripts/validate.ts",
+    "analyze": "bun scripts/analyze.ts",
     "import-timeline": "bun scripts/import-phase-timeline.ts",
     "fetch-actions": "bun scripts/fetch-actions.ts",
     "audit": "bun scripts/audit-skills.ts",
