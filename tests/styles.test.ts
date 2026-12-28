@@ -22,6 +22,7 @@ describe("styles", () => {
     const pairs: [string[], string, string][] = [
       [["src/components/PartyPanel.tsx"], "src/components/PartyPanel.css", "pp"],
       [["src/components/SkillPalette.tsx"], "src/components/SkillPalette.css", "sp"],
+      [["src/components/SelectionBar.tsx"], "src/components/SelectionBar.css", "sb"],
       [["src/components/EventDetails.tsx"], "src/components/EventDetails.css", "ed"],
       [["src/components/DamageTable.tsx"], "src/components/DamageTable.css", "dt"],
       [["src/components/MyPlansDialog.tsx"], "src/components/MyPlansDialog.css", "mp"],

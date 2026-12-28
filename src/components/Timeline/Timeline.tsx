@@ -9,7 +9,7 @@ import { damageEventNumbers, layoutMarkers, MARKER_SIZE } from "../../lib/eventM
 import { fmtTime } from "../../lib/format.ts";
 import { usePlanStore } from "../../state/planStore.ts";
 import { Lane } from "./Lane.tsx";
-import { EVENT_LANE_H, gridStep, LABEL_W, tickStep, timeToX, xToTime } from "./layout.ts";
+import { EVENT_LANE_H, gridStep, LABEL_W, phaseSpans, tickStep, timeToX, xToTime } from "./layout.ts";
 import "./Timeline.css";
 import { scoped } from "../../lib/scopedClasses.ts";
 
@@ -26,6 +26,10 @@ const MARKER_SHAPE: Record<EventKind, string> = {
   enrage: styles.shapeFilled!,
   info: styles.shapeCircle!,
 };
+
+/** Rough widths, used to hide tick labels that a phase label would cover. */
+const TICK_LABEL_W = 36;
+const phaseLabelW = (name: string) => name.length * 7 + 12;
 
 /** Repeating 1px lines every `minor` and `major` seconds, aligned so a line falls on t = 0. */
 function gridBackground(prepullSec: number, pxPerSec: number, minor: number, major: number): CSSProperties {
@@ -95,6 +99,11 @@ export function Timeline({ results }: { results: Map<string, HitResult> }) {
   const minor = gridStep(pxPerSec);
   const ticks: number[] = [];
   for (let t = Math.ceil(-prepullSec / step) * step; t <= timeline.durationSec; t += step) ticks.push(t);
+  const phases = phaseSpans(timeline.phases, timeline.durationSec).map((p) => {
+    const x = timeToX(p.startSec, prepullSec, pxPerSec);
+    return { ...p, x, width: Math.min(phaseLabelW(p.name), timeToX(p.endSec, prepullSec, pxPerSec) - x) };
+  });
+  const tickCovered = (x: number) => phases.some((p) => x < p.x + p.width && x + TICK_LABEL_W > p.x);
   const gridLines = gridBackground(prepullSec, pxPerSec, minor, step);
 
   return (
@@ -109,9 +118,17 @@ export function Timeline({ results }: { results: Map<string, HitResult> }) {
             Time
           </div>
           <div className={styles.track} style={{ width: trackWidth }}>
-            {ticks.map((t) => (
-              <span key={t} className={`${styles.tick} ${t === 0 ? styles.tickZero : ""}`} style={{ left: timeToX(t, prepullSec, pxPerSec) }}>
-                {fmtTime(t, 0)}
+            {ticks.map((t) => {
+              const x = timeToX(t, prepullSec, pxPerSec);
+              return (
+                <span key={t} className={`${styles.tick} ${t === 0 ? styles.tickZero : ""}`} style={{ left: x }}>
+                  {tickCovered(x) ? null : fmtTime(t, 0)}
+                </span>
+              );
+            })}
+            {phases.map((p) => (
+              <span key={p.startSec} className={styles.phase} style={{ left: p.x, width: p.width }} title={`${p.name} starts at ${fmtTime(p.startSec)}`}>
+                {p.name}
               </span>
             ))}
           </div>
@@ -172,6 +189,9 @@ export function Timeline({ results }: { results: Map<string, HitResult> }) {
 
         {/* guides: one per damaging event, plus the active one if it was picked from the table */}
         <div className={styles.guides} style={{ left: LABEL_W, width: trackWidth }}>
+          {phases.map((p) => (
+            <span key={`phase-${p.startSec}`} className={styles.phaseLine} style={{ left: p.x }} />
+          ))}
           {timeline.events
             .filter((ev) => results.get(ev.id)?.hasDamage || ev.id === activeEventId)
             .map((ev) => {

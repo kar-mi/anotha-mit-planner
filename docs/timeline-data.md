@@ -36,11 +36,14 @@ bun run import-damage <damage.json> --id dancing-mad-p1 [--dry-run] [--overwrite
 ```
 
 Hand edits are safe:
-- `import-timeline` keeps `kind`, `targets`, `damageType`, `unmitigatedDamage`, `hits` and `note` for any event whose `id` is unchanged, as well as the timeline's `notes` and `defaults`.
+- `import-timeline` keeps `kind`, `targets`, `damageType`, `unmitigatedDamage`, `hits` and `note` for any event whose `id` is unchanged, as well as the timeline's `notes`, `defaults` and `phases`.
 - `import-damage` only changes events that are placeholders or have no damage yet, unless you pass `--overwrite`.
 - So you can correct a `kind` or `targets` by hand and re-run either one.
 
 `import-damage` also prints common damage that matched no event (add those by hand) and low-confidence `kind`/`targets` guesses.
+
+## Phase markers
+`phases` (a name and a start time each) is written by hand. The timeline draws a label in the ruler and a line through the lanes at each start. Leave it out for a single-phase timeline.
 
 ## Placeholder damage
 `--placeholder-damage <n>` (on import-timeline) fills events that have no damage with stand-in values: `raidwide`, `party`, `magical`, `<n>`, and **`placeholder: true`**. **These are not real fight data.** `bun run validate` warns about them and the app shows a banner. Replace them with `import-damage` or by hand.

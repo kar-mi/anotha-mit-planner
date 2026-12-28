@@ -49,6 +49,7 @@ const outPath = resolve(dataDir, `${id}.json`);
 let previous: TimelineEvent[] = [];
 let previousNotes: string[] | undefined;
 let previousDefaults: Timeline["defaults"];
+let previousPhases: Timeline["phases"];
 const existing = Bun.file(outPath);
 if (await existing.exists()) {
   const parsed = TimelineSchema.safeParse(await existing.json());
@@ -56,6 +57,7 @@ if (await existing.exists()) {
     previous = parsed.data.events;
     previousNotes = parsed.data.notes;
     previousDefaults = parsed.data.defaults;
+    previousPhases = parsed.data.phases;
   }
   else console.warn(`warning: existing ${relative(process.cwd(), outPath)} is invalid; annotations not preserved`);
 }
@@ -74,6 +76,7 @@ const timeline = convertPhaseTimeline(
 );
 if (previousNotes) timeline.notes = previousNotes;
 if (previousDefaults) timeline.defaults = previousDefaults;
+if (previousPhases) timeline.phases = previousPhases;
 const placeholders = timeline.events.filter((e) => e.placeholder).length;
 if (placeholders > 0 && !timeline.notes?.some((n) => n.startsWith("TODO: damage"))) {
   timeline.notes = [

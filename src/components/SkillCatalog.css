@@ -116,3 +116,15 @@
   padding-top: var(--base-size-12);
   border-top: var(--borderWidth-thin) solid var(--borderColor-muted);
 }
+
+/* One column: a short scrolling list, with the selected skill's details right below it. */
+@media (max-width: 767.98px) {
+  .sc-columns {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+
+  .sc-list {
+    max-height: 30vh;
+  }
+}

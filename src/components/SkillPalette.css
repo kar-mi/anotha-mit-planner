@@ -16,7 +16,7 @@
   font: inherit;
   font-size: var(--text-body-size-small);
   cursor: grab;
-  touch-action: none;
+  touch-action: manipulation;
   user-select: none;
 }
 

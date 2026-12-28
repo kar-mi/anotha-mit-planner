@@ -5,6 +5,7 @@ import {
   ZoomInIcon, ZoomOutIcon, DuplicateIcon, FileDirectoryIcon, QuestionIcon,
 } from "@primer/octicons-react";
 import { hasUnsavedWork } from "../state/persistence.ts";
+import { useNarrow } from "../lib/useNarrow.ts";
 import { usePlanStore } from "../state/planStore.ts";
 import { FightPicker } from "./FightPicker.tsx";
 import { MyPlansDialog } from "./MyPlansDialog.tsx";
@@ -65,6 +66,7 @@ export function Header() {
   const { undo, redo, clearPlacements, setZoom, saveToLibrary, newPlan } = usePlanStore.getState();
   const [dialog, setDialog] = useState<DialogName>(null);
   const confirm = useConfirm();
+  const narrow = useNarrow();
 
   useEffect(() => {
     const open = () => setDialog((d) => d ?? "shortcuts");
@@ -106,18 +108,22 @@ export function Header() {
         <IconButton icon={ZoomInIcon} aria-label="Zoom in" onClick={() => setZoom(pxPerSec * 1.25)} />
         <IconButton icon={UndoIcon} aria-label="Undo (Ctrl+Z)" disabled={!canUndo} onClick={undo} />
         <IconButton icon={RedoIcon} aria-label="Redo (Ctrl+Shift+Z)" disabled={!canRedo} onClick={redo} />
-        <Button variant="danger" leadingVisual={TrashIcon} disabled={!hasPlacements} onClick={() => void removeAll()}>
-          Remove all skills
-        </Button>
+        {!narrow && (
+          <Button variant="danger" leadingVisual={TrashIcon} disabled={!hasPlacements} onClick={() => void removeAll()}>
+            Remove all skills
+          </Button>
+        )}
         <Button variant="primary" disabled={!hasPlan} onClick={() => saveToLibrary()}>
           {isSaved ? "Save" : "Save to my plans"}
         </Button>
         <Button leadingVisual={ShareIcon} disabled={!hasPlan} onClick={() => setDialog("share")}>
           Share
         </Button>
-        <Button leadingVisual={FileDirectoryIcon} onClick={() => setDialog("plans")}>
-          My plans
-        </Button>
+        {!narrow && (
+          <Button leadingVisual={FileDirectoryIcon} onClick={() => setDialog("plans")}>
+            My plans
+          </Button>
+        )}
         <ActionMenu>
           <ActionMenu.Anchor>
             <IconButton icon={KebabHorizontalIcon} aria-label="More plan actions" />
@@ -136,11 +142,44 @@ export function Header() {
                 </ActionList.LeadingVisual>
                 Save as copy
               </ActionList.Item>
+              {narrow && (
+                <>
+                  <ActionList.Item onSelect={() => setDialog("plans")}>
+                    <ActionList.LeadingVisual>
+                      <FileDirectoryIcon />
+                    </ActionList.LeadingVisual>
+                    My plans
+                  </ActionList.Item>
+                  <ActionList.Item disabled={!hasPlan} onSelect={() => setDialog("settings")}>
+                    <ActionList.LeadingVisual>
+                      <GearIcon />
+                    </ActionList.LeadingVisual>
+                    Plan settings
+                  </ActionList.Item>
+                  <ActionList.Item onSelect={() => setDialog("shortcuts")}>
+                    <ActionList.LeadingVisual>
+                      <QuestionIcon />
+                    </ActionList.LeadingVisual>
+                    Keyboard shortcuts
+                  </ActionList.Item>
+                  <ActionList.Divider />
+                  <ActionList.Item variant="danger" disabled={!hasPlacements} onSelect={() => void removeAll()}>
+                    <ActionList.LeadingVisual>
+                      <TrashIcon />
+                    </ActionList.LeadingVisual>
+                    Remove all skills
+                  </ActionList.Item>
+                </>
+              )}
             </ActionList>
           </ActionMenu.Overlay>
         </ActionMenu>
-        <IconButton icon={QuestionIcon} aria-label="Keyboard shortcuts (?)" onClick={() => setDialog("shortcuts")} />
-        <IconButton icon={GearIcon} aria-label="Plan settings" disabled={!hasPlan} onClick={() => setDialog("settings")} />
+        {!narrow && (
+          <>
+            <IconButton icon={QuestionIcon} aria-label="Keyboard shortcuts (?)" onClick={() => setDialog("shortcuts")} />
+            <IconButton icon={GearIcon} aria-label="Plan settings" disabled={!hasPlan} onClick={() => setDialog("settings")} />
+          </>
+        )}
       </Stack>
       {dialog === "settings" && <SettingsDialog onClose={() => setDialog(null)} />}
       {dialog === "share" && <ShareDialog onClose={() => setDialog(null)} />}
