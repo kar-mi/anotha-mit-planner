@@ -34,6 +34,7 @@ export function EventDetails({ results }: { results: Map<string, HitResult> }) {
           </Heading>
           <Label variant={KIND_LABEL_VARIANT[ev.kind]}>{ev.kind}</Label>
           {ev.damageType && <Label>{ev.damageType}</Label>}
+          {ev.ignoresMitigation && <Label variant="attention">ignores mitigation</Label>}
           {ev.hits && ev.hits > 1 && <Label>{ev.hits} hits</Label>}
           {ev.placeholder && <Label variant="attention">placeholder damage</Label>}
           {pinned && <Label variant="secondary">pinned</Label>}
@@ -70,7 +71,7 @@ export function EventDetails({ results }: { results: Map<string, HitResult> }) {
                       <td>{fmtNum(t.unmitigated)}</td>
                       <td>{t.invuln ? "invuln" : fmtPct(t.mitPct, 1)}</td>
                       <td className={`${styles.left} ${styles.sources}`}>
-                        {t.mitigations.map((m) => `${m.skillName} ${fmtPct(m.pct)}${m.trait ? " (trait)" : ""}`).join(", ") || "none"}
+                        {t.mitigations.map((m) => `${m.skillName} ${fmtPct(m.pct)}`).join(", ") || "none"}
                         {t.suppressed.length > 0 && (
                           <span className={styles.suppressed}>
                             {" "}

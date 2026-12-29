@@ -11,7 +11,7 @@
  * in the browser and in Bun.
  */
 import * as z from "zod/mini";
-import { JobSchema, PARTY_SIZE, PLAN_VERSION, PlanSchema } from "./schema.ts";
+import { JobSchema, LIGHT_PARTY_SIZE, PARTY_SIZE, PLAN_VERSION, PlanSchema } from "./schema.ts";
 import type { Plan, PlanSettings } from "./types.ts";
 
 /** Version of the compact share format written (independent of PLAN_VERSION). */
@@ -25,10 +25,10 @@ const slot = z.int().check(z.gte(0), z.lte(PARTY_SIZE - 1));
 const common = {
   t: z.string(),
   n: z.optional(z.string()),
-  /** job per slot */
-  j: z.array(JobSchema).check(z.length(PARTY_SIZE)),
+  /** job per slot (4 or 8; PlanSchema checks the exact size) */
+  j: z.array(JobSchema).check(z.minLength(LIGHT_PARTY_SIZE), z.maxLength(PARTY_SIZE)),
   /** maxHp per slot, 0 = default estimate */
-  h: z.optional(z.array(z.int().check(z.gte(0))).check(z.length(PARTY_SIZE))),
+  h: z.optional(z.array(z.int().check(z.gte(0))).check(z.minLength(LIGHT_PARTY_SIZE), z.maxLength(PARTY_SIZE))),
 };
 
 const CompactV1Schema = z.object({

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { validatePlacement, type Violation } from "../../shared/cooldowns.ts";
-import { PARTY_SIZE, PLAN_VERSION } from "../../shared/schema.ts";
+import { LIGHT_PARTY_SIZE, PARTY_SIZE, PLAN_VERSION } from "../../shared/schema.ts";
 import type { Job, Placement, Plan, PlanSettings, Timeline, TimelineIndex } from "../../shared/types.ts";
 import { CATALOG } from "../../data/jobs/index.ts";
 import { fetchTimeline, fetchTimelineIndex } from "../lib/timelineData.ts";
@@ -23,16 +23,20 @@ export interface InitOptions {
 }
 
 export const DEFAULT_PARTY: Job[] = ["PLD", "WAR", "WHM", "SCH", "MNK", "DRG", "BRD", "BLM"];
+/** Default for 4-player fights. */
+export const DEFAULT_LIGHT_PARTY: Job[] = ["PLD", "SGE", "VPR", "BLM"];
 /** Potency→HP conversions are omitted: the fight's (or global) default applies until the user overrides them. */
 export const DEFAULT_SETTINGS: PlanSettings = { prepullSec: 10 };
 /** Plans saved before per-fight defaults stored this value as the (then) default; treat it as "unset". */
 const LEGACY_DEFAULT_POTENCY = 50;
 
-export function makeDefaultPlan(timelineId: string, previous?: Plan): Plan {
+/** Blank plan for a fight. Keeps the previous party only if it has the right size. */
+export function makeDefaultPlan(timelineId: string, previous?: Plan, partySize: number = PARTY_SIZE): Plan {
+  const jobs = partySize === LIGHT_PARTY_SIZE ? DEFAULT_LIGHT_PARTY : DEFAULT_PARTY;
   return {
     version: PLAN_VERSION,
     timelineId,
-    party: previous?.party ?? Array.from({ length: PARTY_SIZE }, (_, slot) => ({ slot, job: DEFAULT_PARTY[slot]! })),
+    party: previous?.party.length === partySize ? previous.party : jobs.map((job, slot) => ({ slot, job })),
     placements: [],
     settings: previous?.settings ?? DEFAULT_SETTINGS,
   };
@@ -148,6 +152,9 @@ export const usePlanStore = create<PlanState>()((set, get) => {
     pinnedEventId: null,
   };
 
+  /** Keep the selected slot if the new party has it. */
+  const slotIn = (plan: Plan) => ({ selectedSlot: get().selectedSlot < plan.party.length ? get().selectedSlot : 0 });
+
   /** Open the autosaved draft if it fits, else the requested (or first) fight. */
   const openFallback = async (draft: Draft | null, fightId?: string) => {
     const { index } = get();
@@ -235,8 +242,8 @@ export const usePlanStore = create<PlanState>()((set, get) => {
       set({ loading: true, error: null });
       try {
         const timeline = await storeDeps.fetchTimeline(id);
-        const plan = makeDefaultPlan(id, get().plan ?? undefined);
-        set({ ...fresh, timeline, plan, savedId: null, savedPlan: null, source: "new", notice: null });
+        const plan = makeDefaultPlan(id, get().plan ?? undefined, timeline.partySize);
+        set({ ...fresh, ...slotIn(plan), timeline, plan, savedId: null, savedPlan: null, source: "new", notice: null });
       } catch (err) {
         set({ error: `Couldn't load fight "${id}": ${String(err)}` });
       } finally {
@@ -253,9 +260,15 @@ export const usePlanStore = create<PlanState>()((set, get) => {
       set({ loading: true });
       try {
         const timeline = current?.id === input.timelineId ? current : await storeDeps.fetchTimeline(input.timelineId);
+        const size = timeline.partySize ?? PARTY_SIZE;
+        if (input.party.length !== size) {
+          fail(`This plan has ${input.party.length} players, but ${timeline.name} needs ${size}`);
+          return false;
+        }
         const { plan, dropped } = sanitize(input);
         set({
           ...fresh,
+          ...slotIn(plan),
           timeline,
           plan,
           savedId,
@@ -298,7 +311,7 @@ export const usePlanStore = create<PlanState>()((set, get) => {
     newPlan() {
       const { plan, timeline } = get();
       if (!timeline) return;
-      const next = makeDefaultPlan(timeline.id, plan ?? undefined);
+      const next = makeDefaultPlan(timeline.id, plan ?? undefined, timeline.partySize);
       set({ ...fresh, plan: next, savedId: null, savedPlan: null, source: "new", notice: null });
     },
 
@@ -430,7 +443,8 @@ export const usePlanStore = create<PlanState>()((set, get) => {
       const skill = p && CATALOG.byId.get(p.skillId);
       if (!p || !skill || !skill.effects.some((e) => e.target === "target")) return;
       const current = p.targetSlot ?? p.slot;
-      const next = (current + dir + PARTY_SIZE) % PARTY_SIZE;
+      const size = plan!.party.length;
+      const next = (current + dir + size) % size;
       const { targetSlot: _old, ...rest } = p;
       get().upsertPlacement(next === p.slot ? rest : { ...rest, targetSlot: next });
     },

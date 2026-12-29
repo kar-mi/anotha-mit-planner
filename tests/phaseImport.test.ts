@@ -39,6 +39,13 @@ describe("convertPhaseTimeline", () => {
     expect(tl.durationSec).toBe(56);
   });
 
+  test("leaves out excluded abilities and records the party size", () => {
+    const light = convertPhaseTimeline(src, { ...opts, exclude: [100], partySize: 4 });
+    expect(light.events.map((e) => e.id)).toEqual(["blowout-1", "unknown-400-1"]);
+    expect(light.partySize).toBe(4);
+    expect(tl.partySize).toBeUndefined();
+  });
+
   test("new events are unannotated", () => {
     expect(tl.events.every((e) => e.kind === "info" && e.targets === "none" && e.damageType === undefined)).toBe(true);
   });

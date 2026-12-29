@@ -12,6 +12,7 @@ export interface PhaseCast {
 }
 export interface PhaseOutput {
   encounter: { encounterId: number; name: string };
+  /** FFLogs phase number; 0 = the whole fight. */
   phase: number;
   logs: number;
   casts: PhaseCast[];
@@ -28,6 +29,10 @@ export interface ImportOptions {
   /** Same-named casts within this many seconds are one event (ability variants). */
   mergeWindowSec: number;
   generatedAt: string;
+  /** Ability ids to leave out (auto-attacks, repeated ground-AoE casts). */
+  exclude?: readonly number[];
+  /** 4 for light-party fights; omitted = 8. */
+  partySize?: Timeline["partySize"];
   /**
    * If set, events without real damage data get stand-in values (raidwide,
    * party, magical, this much damage) and `placeholder: true`.
@@ -41,7 +46,7 @@ export const slugify = (s: string) =>
 /** Phase 0 means the whole fight. */
 export const phaseLabel = (phase: number) => (phase === 0 ? "whole fight" : `P${phase}`);
 
-const ANNOTATED_FIELDS = ["kind", "targets", "damageType", "unmitigatedDamage", "hits", "note", "placeholder"] as const;
+const ANNOTATED_FIELDS = ["kind", "targets", "damageType", "unmitigatedDamage", "tankUnmitigatedDamage", "ignoresMitigation", "hits", "note", "placeholder"] as const;
 
 /**
  * Convert an FFLogs cast summary to a Timeline. Every new event is kind "info" /
@@ -52,7 +57,9 @@ export function convertPhaseTimeline(src: PhaseOutput, opts: ImportOptions, prev
   const near = (a: PhaseCast, b: PhaseCast) =>
     a.abilityName === b.abilityName && Math.abs(a.tRel - b.tRel) <= opts.mergeWindowSec;
 
+  const excluded = new Set(opts.exclude);
   const kept = src.casts
+    .filter((c) => !excluded.has(c.abilityGameID))
     .filter((c) => {
       const presence = src.casts.filter((o) => near(o, c)).reduce((n, o) => n + o.logsPresent, 0);
       return presence / src.logs >= opts.minPresence;
@@ -109,6 +116,7 @@ export function convertPhaseTimeline(src: PhaseOutput, opts: ImportOptions, prev
     boss: opts.boss,
     category: opts.category,
     level: opts.level,
+    ...(opts.partySize ? { partySize: opts.partySize } : {}),
     durationSec: Math.ceil(Math.max(...src.casts.map((c) => c.max), ...events.map((e) => e.tSec))),
     source: {
       logs: src.logs,

@@ -27,6 +27,12 @@ describe("share codes", () => {
     expect(new Set(back.placements.map((p) => p.id)).size).toBe(3);
   });
 
+  test("round-trips a 4-player plan", async () => {
+    const plan = makePlan({ party: makePlan().party.slice(0, 4), placements: [{ id: "x", slot: 0, skillId: "intervention", tSec: 5, targetSlot: 3 }] });
+    const back = await decodePlan(await encodePlan(plan));
+    expect({ ...back, placements: withoutIds(back.placements) }).toEqual({ ...plan, placements: withoutIds(plan.placements) });
+  });
+
   test("a busy 100-skill plan stays well under the long-link threshold", async () => {
     const party = makePlan().party;
     const placements: Placement[] = [];

@@ -43,8 +43,15 @@ export const TimelineEventSchema = z.object({
   /** Omitted until known; the damage calc treats such hits as un-typed (only "all" mitigation applies). */
   damageType: z.optional(z.enum(DAMAGE_TYPES)),
   targets: z.enum(EVENT_TARGETS),
-  /** Median per-target unmitigated damage (FFLogs `unmitigatedAmount`), per hit. */
+  /**
+   * Median per-target unmitigated damage (FFLogs `unmitigatedAmount`), per hit.
+   * What a healer or caster takes (other roles: defaults.damageTaken), or what the tank takes when only tanks are hit.
+   */
   unmitigatedDamage: z.optional(z.int().check(z.nonnegative())),
+  /** Same, measured on tanks, for events that hit both. Used instead of the tank multiplier. */
+  tankUnmitigatedDamage: z.optional(z.int().check(z.nonnegative())),
+  /** Fixed damage (some DoTs): mitigation doesn't reduce it. Shields and invulns still work. */
+  ignoresMitigation: z.optional(z.literal(true)),
   hits: z.optional(z.int().check(z.positive())),
   note: z.optional(z.string()),
   /** kind/targets/damageType/unmitigatedDamage are stand-ins, not real data. Remove once annotated. */
@@ -60,6 +67,10 @@ const RoleHpSchema = z.object({
   caster: z.optional(z.int().check(z.positive())),
 });
 
+const multiplier = z.optional(z.number().check(z.positive()));
+/** Role -> damage taken from the same hit, relative to healers and casters (1). A missing role takes 1. */
+const RoleDamageSchema = z.object({ tank: multiplier, melee: multiplier, ranged: multiplier });
+
 /**
  * Per-fight gear assumptions (e.g. an ultimate's item-level sync). Each value
  * falls back to the global defaults in shared/jobs.ts.
@@ -68,11 +79,17 @@ export const TimelineDefaultsSchema = z.object({
   /** Where the numbers came from (BiS set, sync), for maintainers. */
   source: z.optional(z.string()),
   maxHp: z.optional(RoleHpSchema),
+  /** Armor and role traits, per damage type; measured by `bun run analyze`. */
+  damageTaken: z.optional(z.object({ physical: z.optional(RoleDamageSchema), magical: z.optional(RoleDamageSchema) })),
   /** HP per point of shield potency cast by a healer (or any non-tank). */
   shieldPotencyToHp: z.optional(z.number().check(z.positive())),
   /** HP per point of shield potency cast by a tank (Bloodwhetting, Guardian…). */
   tankPotencyToHp: z.optional(z.number().check(z.positive())),
 });
+
+/** Full party and light party (4-player duties). */
+export const PARTY_SIZE = 8;
+export const LIGHT_PARTY_SIZE = 4;
 
 export const PhaseSchema = z.object({ name: z.string().check(z.minLength(1)), startSec: z.number().check(z.nonnegative()) });
 
@@ -83,7 +100,11 @@ export const TimelineSchema = z
     boss: z.string().check(z.minLength(1)),
     category: slug,
     level: z.int().check(z.gte(1), z.lte(100)),
+    /** Players in the fight; omitted = 8. */
+    partySize: z.optional(z.union([z.literal(LIGHT_PARTY_SIZE), z.literal(PARTY_SIZE)])),
     durationSec: z.number().check(z.positive()),
+    /** More events are in manual/<id>.json (ManualEventsSchema); merged in when the fight loads. */
+    manualEvents: z.optional(z.literal(true)),
     source: z.optional(
       z.object({
         logs: z.int().check(z.nonnegative()),
@@ -120,6 +141,15 @@ export const TimelineSchema = z
     });
     }),
   );
+
+/** data/timelines/manual/<id>.json: hand-made events, kept apart so re-importing never drops them. */
+export const ManualEventsSchema = z.object({
+  id: slug,
+  /** Set when these events run past the main timeline's end (e.g. an enrage few clears reach). */
+  durationSec: z.optional(z.number().check(z.positive())),
+  notes: z.optional(z.array(z.string())),
+  events: z.array(TimelineEventSchema),
+});
 
 export const TimelineIndexSchema = z.object({
   categories: z.array(
@@ -212,7 +242,6 @@ export const SkillSchema = z.object({
 // ---------------------------------------------------------------- plans
 
 export const PLAN_VERSION = 1;
-export const PARTY_SIZE = 8;
 
 const slot = z.int().check(z.gte(0), z.lte(PARTY_SIZE - 1));
 
@@ -244,13 +273,25 @@ export const PlanSchema = z
     version: z.literal(PLAN_VERSION),
     timelineId: slug,
     name: z.optional(z.string().check(z.maxLength(100))),
-    party: z.array(PartyMemberSchema).check(z.length(PARTY_SIZE)),
+    party: z.array(PartyMemberSchema),
     placements: z.array(PlacementSchema).check(z.maxLength(2000)),
     settings: PlanSettingsSchema,
   })
   .check(
     z.superRefine((plan, ctx) => {
+    const size = plan.party.length;
+    if (size !== PARTY_SIZE && size !== LIGHT_PARTY_SIZE) {
+      ctx.addIssue({ code: "custom", path: ["party"], message: `party must have ${LIGHT_PARTY_SIZE} or ${PARTY_SIZE} members` });
+      return;
+    }
     const slots = new Set(plan.party.map((m) => m.slot));
-    if (slots.size !== PARTY_SIZE) ctx.addIssue({ code: "custom", path: ["party"], message: "party slots must be 0..7, each once" });
+    if (slots.size !== size || plan.party.some((m) => m.slot >= size)) {
+      ctx.addIssue({ code: "custom", path: ["party"], message: `party slots must be 0..${size - 1}, each once` });
+    }
+    plan.placements.forEach((p, i) => {
+      if (p.slot >= size || (p.targetSlot ?? 0) >= size) {
+        ctx.addIssue({ code: "custom", path: ["placements", i], message: "placement slot is outside the party" });
+      }
+    });
     }),
   );

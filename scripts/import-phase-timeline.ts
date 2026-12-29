@@ -29,6 +29,8 @@ const { values, positionals } = parseArgs({
     "min-presence": { type: "string", default: "0.5" },
     "merge-window": { type: "string", default: "1.5" },
     "placeholder-damage": { type: "string" },
+    "party-size": { type: "string" },
+    exclude: { type: "string" },
   },
 });
 
@@ -38,6 +40,8 @@ if (!input || !id || !name || !boss || !category) {
   console.error(
     "usage: bun run import-timeline <phase.json> --id <slug> --name <name> --boss <boss> --category <slug>\n" +
       "         [--category-name <name>] [--level 100] [--min-presence 0.5] [--merge-window 1.5]\n" +
+      "         [--party-size 4]          for light-party fights (default 8)\n" +
+      "         [--exclude <id,id,...>]   ability ids to leave out (auto-attacks, repeated ground AoEs)\n" +
       "         [--placeholder-damage <n>]   stand-in damage for events with no real data",
   );
   process.exit(1);
@@ -50,6 +54,7 @@ let previous: TimelineEvent[] = [];
 let previousNotes: string[] | undefined;
 let previousDefaults: Timeline["defaults"];
 let previousPhases: Timeline["phases"];
+let previousManual: Timeline["manualEvents"];
 const existing = Bun.file(outPath);
 if (await existing.exists()) {
   const parsed = TimelineSchema.safeParse(await existing.json());
@@ -58,6 +63,7 @@ if (await existing.exists()) {
     previousNotes = parsed.data.notes;
     previousDefaults = parsed.data.defaults;
     previousPhases = parsed.data.phases;
+    previousManual = parsed.data.manualEvents;
   }
   else console.warn(`warning: existing ${relative(process.cwd(), outPath)} is invalid; annotations not preserved`);
 }
@@ -69,6 +75,8 @@ const timeline = convertPhaseTimeline(
     level: Number(values.level),
     minPresence: Number(values["min-presence"]),
     mergeWindowSec: Number(values["merge-window"]),
+    ...(values["party-size"] === "4" ? { partySize: 4 as const } : {}),
+    ...(values.exclude ? { exclude: values.exclude.split(",").map(Number) } : {}),
     generatedAt: new Date().toISOString().slice(0, 10),
     ...(values["placeholder-damage"] ? { placeholderDamage: Number(values["placeholder-damage"]) } : {}),
   },
@@ -77,6 +85,7 @@ const timeline = convertPhaseTimeline(
 if (previousNotes) timeline.notes = previousNotes;
 if (previousDefaults) timeline.defaults = previousDefaults;
 if (previousPhases) timeline.phases = previousPhases;
+if (previousManual) timeline.manualEvents = previousManual;
 const placeholders = timeline.events.filter((e) => e.placeholder).length;
 if (placeholders > 0 && !timeline.notes?.some((n) => n.startsWith("TODO: damage"))) {
   timeline.notes = [
@@ -105,6 +114,9 @@ const entry = cat.timelines.find((t) => t.id === id);
 if (entry) entry.name = name;
 else cat.timelines.push({ id, name });
 await Bun.write(indexPath, `${JSON.stringify(index, null, 2)}\n`);
+
+const lost = previous.filter((p) => !timeline.events.some((e) => e.id === p.id));
+if (lost.length) console.warn(`warning: ${lost.length} previous events aren't in the cast data and were dropped (keep hand-made events in data/timelines/manual/${id}.json): ${lost.map((e) => e.id).join(", ")}`);
 
 const kept = timeline.events.filter((e) => previous.some((p) => p.id === e.id && p.kind !== "info" && !p.placeholder)).length;
 console.log(
