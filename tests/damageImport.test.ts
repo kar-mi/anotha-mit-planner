@@ -35,6 +35,7 @@ const damage: DamageOutput = {
   encounter: { encounterId: 1, name: "T" },
   phase: 1,
   logs: 100,
+  damageTaken: { magical: { tank: 0.7, melee: 1.05 } },
   rows: [
     row(16, "Trap", 12, { suggested: { kind: "stack", targets: "party", confidence: "high" } }),
     row(20.5, "Fire", 21, { logsPresent: 60, unmitigated: { median: 100, n: 300 } }), // variants split across logs
@@ -89,6 +90,11 @@ describe("applyDamage", () => {
     expect(forced).toMatchObject({ kind: "raidwide", targets: "party", unmitigatedDamage: 999 });
   });
 
+  test("stores the role multipliers and keeps the other defaults", () => {
+    const withHp = { ...timeline, defaults: { maxHp: { tank: 5 }, damageTaken: { physical: { tank: 9 } } } };
+    expect(applyDamage(withHp, damage).timeline.defaults).toEqual({ maxHp: { tank: 5 }, damageTaken: damage.damageTaken });
+  });
+
   test("reports common damage rows that matched nothing", () => {
     expect(report.unmatchedRows.map((r) => r.abilityName)).toEqual(["Surprise"]);
   });
@@ -99,7 +105,7 @@ describe("applyDamage", () => {
 });
 
 test("keeps a separate tank value when tanks and others are hit, and the tank value on tankbusters", () => {
-  const split = { tankMedian: 80, tankN: 50, nonTankMedian: 110, nonTankN: 150, unmitigated: { median: 105, n: 200 } };
+  const split = { tankMedian: 80, tankN: 50, baseMedian: 110, baseN: 150, unmitigated: { median: 105, n: 200 } };
   const run = (extra: Partial<DamageRow>) =>
     applyDamage({ ...timeline, events: [ev("a-1", 10, "A", 1)] }, { ...damage, rows: [row(10, "A", 1, { ...split, ...extra })] }).timeline.events[0]!;
   expect(run({})).toMatchObject({ unmitigatedDamage: 110, tankUnmitigatedDamage: 80 });

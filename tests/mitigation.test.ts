@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { activeEffectsAt, computeHit, computeTimeline, maxHpOf, targetSlots } from "../shared/mitigation.ts";
-import { DEFAULT_MAX_HP, DEFAULT_POTENCY_TO_HP, resolveGear } from "../shared/jobs.ts";
+import { DEFAULT_MAX_HP, DEFAULT_POTENCY_TO_HP, JOB_ROLE, resolveGear } from "../shared/jobs.ts";
 import type { Placement, Plan, TimelineEvent } from "../shared/types.ts";
 import { CATALOG } from "../data/jobs/index.ts";
 import { makePlan, makeTimeline } from "./fixtures.ts";
@@ -194,6 +194,21 @@ describe("tank damage", () => {
     const r = computeHit(ev({ tankUnmitigatedDamage: 500_000, hits: 2 }), plan, testCatalog);
     expect(r.targets.map((t) => t.unmitigated)).toEqual([1_000_000, 1_000_000, ...Array(6).fill(200_000)]);
     expect(r.targets[0]!.afterMit).toBe(900_000);
+  });
+
+  test("defaults.damageTaken scales the hit per role and damage type", () => {
+    const defaults = { damageTaken: { magical: { tank: 0.7, melee: 1.05, ranged: 1.1 }, physical: { melee: 0.9 } } };
+    const plan = makePlan();
+    const taken = (over: Partial<TimelineEvent>) => {
+      const { targets } = computeHit(ev(over), plan, testCatalog, new Map(), defaults);
+      return Object.fromEntries(targets.map((t) => [JOB_ROLE[plan.party[t.slot]!.job], t.unmitigated]));
+    };
+    const same = { tank: 100_000, healer: 100_000, melee: 100_000, ranged: 100_000, caster: 100_000 };
+    expect(taken({ hits: 2 })).toEqual({ tank: 140_000, healer: 200_000, melee: 210_000, ranged: 220_000, caster: 200_000 });
+    expect(taken({ damageType: "physical" })).toEqual({ ...same, melee: 90_000 });
+    expect(taken({ tankUnmitigatedDamage: 80_000 }).tank).toBe(80_000);
+    expect(taken({ targets: "mt" })).toEqual({ tank: 100_000 });
+    for (const over of [{ ignoresMitigation: true }, { damageType: "darkness" }, { damageType: undefined }] as const) expect(taken(over)).toEqual(same);
   });
 
   test("ignoresMitigation: mits do nothing, shields still absorb", () => {

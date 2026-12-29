@@ -6,6 +6,7 @@
   "level": 100,
   "partySize": 4,
   "durationSec": 550,
+  "manualEvents": true,
   "source": {
     "logs": 100,
     "encounterId": 4548,
@@ -22,12 +23,23 @@
       "caster": 173300
     },
     "shieldPotencyToHp": 68,
-    "tankPotencyToHp": 52
+    "tankPotencyToHp": 52,
+    "damageTaken": {
+      "physical": {
+        "melee": 0.953,
+        "ranged": 0.974
+      },
+      "magical": {
+        "tank": 0.746,
+        "melee": 1.038,
+        "ranged": 1.032
+      }
+    }
   },
   "notes": [
-    "Damage: median FFLogs unmitigatedAmount per hit over 100 top clears (Eminent Grief, whole fight, 2026-12-28).",
-    "Added by hand from the same FFLogs data: DoTs, Chains of Condemnation, Self-Destruct, Hellish Earth on non-tanks.",
-    "Left out: boss auto-attacks, Dark Vengeance (about 500 every 3s), avoidable ground AoEs, and Hellish Torment (about 550k, only seen in rare clears)."
+    "Edited by hand: Hellish Earth (the tank and everyone else are hit by different abilities) and the notes on some events.",
+    "Left out: boss auto-attacks, Dark Vengeance (about 500 every 3s) and avoidable ground AoEs.",
+    "Damage: median FFLogs unmitigatedAmount per hit over 100 top clears (Eminent Grief, whole fight, 2026-12-29)."
   ],
   "events": [
     {
@@ -57,8 +69,8 @@
       "targets": "party",
       "note": "variants: 44120, 44121",
       "damageType": "magical",
-      "unmitigatedDamage": 49727,
-      "tankUnmitigatedDamage": 36693
+      "unmitigatedDamage": 49116,
+      "tankUnmitigatedDamage": 36702
     },
     {
       "id": "bounds-of-sin-2",
@@ -77,31 +89,8 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 112418,
+      "unmitigatedDamage": 110964,
       "tankUnmitigatedDamage": 85703
-    },
-    {
-      "id": "bleeding-dot-1",
-      "tSec": 46.1,
-      "name": "Bleeding (DoT)",
-      "kind": "dot",
-      "targets": "party",
-      "note": "From Abyssal Sun. 4 ticks, 3s apart. Fixed damage: mitigation doesn't reduce it. Healing between ticks isn't modelled.",
-      "unmitigatedDamage": 26462,
-      "ignoresMitigation": true,
-      "hits": 4
-    },
-    {
-      "id": "chains-of-condemnation-1",
-      "tSec": 61.9,
-      "name": "Chains of Condemnation",
-      "abilityId": 44100,
-      "kind": "raidwide",
-      "targets": "party",
-      "note": "Random: in 43% of clears, here or 3s later. Otherwise Blade of First Light and/or Ball of Fire (avoidable).",
-      "damageType": "magical",
-      "unmitigatedDamage": 62500,
-      "tankUnmitigatedDamage": 45800
     },
     {
       "id": "searing-chains-1",
@@ -111,20 +100,8 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 93085,
-      "tankUnmitigatedDamage": 74028
-    },
-    {
-      "id": "burns-dot-1",
-      "tSec": 79.9,
-      "name": "Burns (DoT)",
-      "kind": "dot",
-      "targets": "party",
-      "note": "From Searing Chains. 3 ticks, 3s apart. Uses the mitigation active when it's applied. Healing between ticks isn't modelled.",
-      "damageType": "magical",
-      "unmitigatedDamage": 38532,
-      "tankUnmitigatedDamage": 28217,
-      "hits": 3
+      "unmitigatedDamage": 91113,
+      "tankUnmitigatedDamage": 74215
     },
     {
       "id": "spinelash-1",
@@ -143,8 +120,8 @@
       "targets": "party",
       "note": "variants: 44126, 45119. Much higher on the tank.",
       "damageType": "physical",
-      "unmitigatedDamage": 166615,
-      "tankUnmitigatedDamage": 826811
+      "unmitigatedDamage": 170232,
+      "tankUnmitigatedDamage": 827220
     },
     {
       "id": "bloody-claw-1",
@@ -154,7 +131,7 @@
       "kind": "tankbuster",
       "targets": "mt",
       "damageType": "physical",
-      "unmitigatedDamage": 30910
+      "unmitigatedDamage": 30904
     },
     {
       "id": "shackles-of-greater-sanctity-1",
@@ -182,19 +159,8 @@
       "targets": "party",
       "note": "variants: 44151, 44153, 44152",
       "damageType": "magical",
-      "unmitigatedDamage": 73607,
-      "tankUnmitigatedDamage": 114292
-    },
-    {
-      "id": "hellish-earth-dot-1",
-      "tSec": 119.2,
-      "name": "Hellish Earth (DoT)",
-      "kind": "dot",
-      "targets": "mt",
-      "note": "From Hellish Earth. 11 ticks, 3s apart. Fixed damage: mitigation doesn't reduce it. Healing between ticks isn't modelled.",
-      "unmitigatedDamage": 2700,
-      "ignoresMitigation": true,
-      "hits": 11
+      "unmitigatedDamage": 72657,
+      "tankUnmitigatedDamage": 114294
     },
     {
       "id": "manifold-lashings-1",
@@ -206,17 +172,6 @@
       "note": "variants: 44158, 44157, 44159",
       "damageType": "physical",
       "unmitigatedDamage": 111734
-    },
-    {
-      "id": "poison-dot-1",
-      "tSec": 128.3,
-      "name": "Poison (DoT)",
-      "kind": "dot",
-      "targets": "mt",
-      "note": "From Manifold Lashings. 4 ticks, 3s apart. Uses the mitigation active when it's applied. Healing between ticks isn't modelled.",
-      "damageType": "physical",
-      "unmitigatedDamage": 107157,
-      "hits": 4
     },
     {
       "id": "eruption-1",
@@ -254,20 +209,8 @@
       "targets": "party",
       "note": "variants: 44163, 44164",
       "damageType": "magical",
-      "unmitigatedDamage": 73029,
-      "tankUnmitigatedDamage": 54269
-    },
-    {
-      "id": "bleeding-dot-2",
-      "tSec": 145.3,
-      "name": "Bleeding (DoT)",
-      "kind": "dot",
-      "targets": "party",
-      "note": "From Unholy Darkness. 5 ticks, 3s apart. Uses the mitigation active when it's applied. Healing between ticks isn't modelled.",
-      "damageType": "magical",
-      "unmitigatedDamage": 39598,
-      "tankUnmitigatedDamage": 28748,
-      "hits": 5
+      "unmitigatedDamage": 72351,
+      "tankUnmitigatedDamage": 54214
     },
     {
       "id": "manifold-lashings-4",
@@ -278,18 +221,7 @@
       "targets": "mt",
       "note": "variants: 44157, 44158, 44159",
       "damageType": "physical",
-      "unmitigatedDamage": 130444
-    },
-    {
-      "id": "poison-dot-2",
-      "tSec": 153.3,
-      "name": "Poison (DoT)",
-      "kind": "dot",
-      "targets": "mt",
-      "note": "From Manifold Lashings. 4 ticks, 3s apart. Uses the mitigation active when it's applied. Healing between ticks isn't modelled.",
-      "damageType": "physical",
-      "unmitigatedDamage": 107157,
-      "hits": 4
+      "unmitigatedDamage": 130649
     },
     {
       "id": "manifold-lashings-5",
@@ -299,7 +231,7 @@
       "kind": "tankbuster",
       "targets": "mt",
       "damageType": "physical",
-      "unmitigatedDamage": 133654,
+      "unmitigatedDamage": 133564,
       "hits": 2
     },
     {
@@ -345,7 +277,7 @@
       "targets": "party",
       "note": "variants: 44120, 44121",
       "damageType": "magical",
-      "unmitigatedDamage": 50014,
+      "unmitigatedDamage": 49440,
       "tankUnmitigatedDamage": 36732
     },
     {
@@ -367,18 +299,6 @@
       "note": "variants: 44165, 44166"
     },
     {
-      "id": "chains-of-condemnation-2",
-      "tSec": 242.5,
-      "name": "Chains of Condemnation",
-      "abilityId": 44100,
-      "kind": "raidwide",
-      "targets": "party",
-      "note": "Random: in 57% of clears, here or 3s later. Otherwise Blade of First Light and/or Ball of Fire (avoidable).",
-      "damageType": "magical",
-      "unmitigatedDamage": 62500,
-      "tankUnmitigatedDamage": 45800
-    },
-    {
       "id": "explosion-1",
       "tSec": 252.1,
       "name": "Explosion",
@@ -387,8 +307,8 @@
       "targets": "party",
       "note": "Hits the 2 players in the tower.",
       "damageType": "magical",
-      "unmitigatedDamage": 105402,
-      "tankUnmitigatedDamage": 78324
+      "unmitigatedDamage": 104104,
+      "tankUnmitigatedDamage": 78525
     },
     {
       "id": "spinelash-3",
@@ -407,7 +327,7 @@
       "targets": "party",
       "note": "variants: 44126, 45119. Much higher on the tank.",
       "damageType": "physical",
-      "unmitigatedDamage": 159453,
+      "unmitigatedDamage": 161908,
       "tankUnmitigatedDamage": 788422
     },
     {
@@ -419,8 +339,8 @@
       "targets": "party",
       "note": "Hits the 2 players in the tower.",
       "damageType": "magical",
-      "unmitigatedDamage": 104116,
-      "tankUnmitigatedDamage": 78623
+      "unmitigatedDamage": 102882,
+      "tankUnmitigatedDamage": 78612
     },
     {
       "id": "bloody-claw-2",
@@ -430,7 +350,7 @@
       "kind": "tankbuster",
       "targets": "mt",
       "damageType": "physical",
-      "unmitigatedDamage": 31047
+      "unmitigatedDamage": 31025
     },
     {
       "id": "bounds-of-sin-5",
@@ -441,7 +361,7 @@
       "targets": "party",
       "note": "variants: 44120, 44121",
       "damageType": "magical",
-      "unmitigatedDamage": 48545,
+      "unmitigatedDamage": 47728,
       "tankUnmitigatedDamage": 36854
     },
     {
@@ -469,20 +389,8 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 96158,
-      "tankUnmitigatedDamage": 72224
-    },
-    {
-      "id": "burns-dot-2",
-      "tSec": 295.1,
-      "name": "Burns (DoT)",
-      "kind": "dot",
-      "targets": "party",
-      "note": "From Searing Chains. 3 ticks, 3s apart. Uses the mitigation active when it's applied. Healing between ticks isn't modelled.",
-      "damageType": "magical",
-      "unmitigatedDamage": 38253,
-      "tankUnmitigatedDamage": 28362,
-      "hits": 3
+      "unmitigatedDamage": 94169,
+      "tankUnmitigatedDamage": 72199
     },
     {
       "id": "scourging-blaze-6",
@@ -502,8 +410,8 @@
       "targets": "party",
       "note": "Hits the 2 players in the tower.",
       "damageType": "magical",
-      "unmitigatedDamage": 106239,
-      "tankUnmitigatedDamage": 77572
+      "unmitigatedDamage": 104540,
+      "tankUnmitigatedDamage": 77456
     },
     {
       "id": "drain-aether-1",
@@ -532,20 +440,8 @@
       "targets": "party",
       "note": "variants: 44163, 44164",
       "damageType": "magical",
-      "unmitigatedDamage": 72366,
+      "unmitigatedDamage": 71222,
       "tankUnmitigatedDamage": 54125
-    },
-    {
-      "id": "bleeding-dot-3",
-      "tSec": 340.8,
-      "name": "Bleeding (DoT)",
-      "kind": "dot",
-      "targets": "party",
-      "note": "From Unholy Darkness. 5 ticks, 3s apart. Uses the mitigation active when it's applied. Healing between ticks isn't modelled.",
-      "damageType": "magical",
-      "unmitigatedDamage": 39959,
-      "tankUnmitigatedDamage": 29277,
-      "hits": 5
     },
     {
       "id": "fevered-flame-1",
@@ -554,18 +450,6 @@
       "abilityId": 44170,
       "kind": "info",
       "targets": "none"
-    },
-    {
-      "id": "self-destruct-1",
-      "tSec": 370.2,
-      "name": "Self-Destruct",
-      "abilityId": 44171,
-      "kind": "raidwide",
-      "targets": "party",
-      "note": "Timing depends on when the Flameborn adds die.",
-      "damageType": "magical",
-      "unmitigatedDamage": 126024,
-      "tankUnmitigatedDamage": 92492
     },
     {
       "id": "scourging-blaze-7",
@@ -585,18 +469,6 @@
       "targets": "none"
     },
     {
-      "id": "self-destruct-2",
-      "tSec": 378.7,
-      "name": "Self-Destruct",
-      "abilityId": 44171,
-      "kind": "raidwide",
-      "targets": "party",
-      "note": "Timing depends on when the Flameborn adds die (varies by up to 14s).",
-      "damageType": "magical",
-      "unmitigatedDamage": 129424,
-      "tankUnmitigatedDamage": 95926
-    },
-    {
       "id": "scourging-blaze-8",
       "tSec": 380.9,
       "name": "Scourging Blaze",
@@ -606,42 +478,6 @@
       "note": "variants: 44800, 44799"
     },
     {
-      "id": "self-destruct-3",
-      "tSec": 389.4,
-      "name": "Self-Destruct",
-      "abilityId": 44171,
-      "kind": "raidwide",
-      "targets": "party",
-      "note": "Timing depends on when the Flameborn adds die (varies by up to 14s).",
-      "damageType": "magical",
-      "unmitigatedDamage": 178295,
-      "tankUnmitigatedDamage": 132202
-    },
-    {
-      "id": "self-destruct-4",
-      "tSec": 392.3,
-      "name": "Self-Destruct",
-      "abilityId": 44171,
-      "kind": "raidwide",
-      "targets": "party",
-      "note": "Timing depends on when the Flameborn adds die (varies by up to 14s). Only in 46% of clears.",
-      "damageType": "magical",
-      "unmitigatedDamage": 127711,
-      "tankUnmitigatedDamage": 94830
-    },
-    {
-      "id": "chains-of-condemnation-3",
-      "tSec": 401.8,
-      "name": "Chains of Condemnation",
-      "abilityId": 44100,
-      "kind": "raidwide",
-      "targets": "party",
-      "note": "Random: in 48% of clears. Otherwise Blade of First Light and/or Ball of Fire (avoidable).",
-      "damageType": "magical",
-      "unmitigatedDamage": 62500,
-      "tankUnmitigatedDamage": 45800
-    },
-    {
       "id": "abyssal-sun-2",
       "tSec": 412,
       "name": "Abyssal Sun",
@@ -649,19 +485,8 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 107613,
-      "tankUnmitigatedDamage": 86736
-    },
-    {
-      "id": "bleeding-dot-4",
-      "tSec": 412,
-      "name": "Bleeding (DoT)",
-      "kind": "dot",
-      "targets": "party",
-      "note": "From Abyssal Sun. 4 ticks, 3s apart. Fixed damage: mitigation doesn't reduce it. Healing between ticks isn't modelled.",
-      "unmitigatedDamage": 26421,
-      "ignoresMitigation": true,
-      "hits": 4
+      "unmitigatedDamage": 104911,
+      "tankUnmitigatedDamage": 86420
     },
     {
       "id": "bounds-of-sin-7",
@@ -672,8 +497,8 @@
       "targets": "party",
       "note": "variants: 44120, 44121",
       "damageType": "magical",
-      "unmitigatedDamage": 50120,
-      "tankUnmitigatedDamage": 36561
+      "unmitigatedDamage": 49373,
+      "tankUnmitigatedDamage": 36577
     },
     {
       "id": "spinelash-5",
@@ -701,8 +526,8 @@
       "targets": "party",
       "note": "variants: 44126, 45119. Much higher on the tank.",
       "damageType": "physical",
-      "unmitigatedDamage": 162713,
-      "tankUnmitigatedDamage": 822782
+      "unmitigatedDamage": 165684,
+      "tankUnmitigatedDamage": 822877
     },
     {
       "id": "bloody-claw-3",
@@ -722,20 +547,8 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 94171,
+      "unmitigatedDamage": 92691,
       "tankUnmitigatedDamage": 73925
-    },
-    {
-      "id": "burns-dot-3",
-      "tSec": 456.3,
-      "name": "Burns (DoT)",
-      "kind": "dot",
-      "targets": "party",
-      "note": "From Searing Chains. 3 ticks, 3s apart. Uses the mitigation active when it's applied. Healing between ticks isn't modelled.",
-      "damageType": "magical",
-      "unmitigatedDamage": 38472,
-      "tankUnmitigatedDamage": 28459,
-      "hits": 3
     },
     {
       "id": "manifold-lashings-7",
@@ -749,17 +562,6 @@
       "unmitigatedDamage": 137320
     },
     {
-      "id": "poison-dot-3",
-      "tSec": 464.1,
-      "name": "Poison (DoT)",
-      "kind": "dot",
-      "targets": "mt",
-      "note": "From Manifold Lashings. 4 ticks, 3s apart. Uses the mitigation active when it's applied. Healing between ticks isn't modelled.",
-      "damageType": "physical",
-      "unmitigatedDamage": 107157,
-      "hits": 4
-    },
-    {
       "id": "manifold-lashings-8",
       "tSec": 466.5,
       "name": "Manifold Lashings",
@@ -767,7 +569,7 @@
       "kind": "tankbuster",
       "targets": "mt",
       "damageType": "physical",
-      "unmitigatedDamage": 133988,
+      "unmitigatedDamage": 134221,
       "hits": 2
     },
     {
@@ -821,8 +623,8 @@
       "targets": "party",
       "note": "variants: 44120, 44121",
       "damageType": "magical",
-      "unmitigatedDamage": 49542,
-      "tankUnmitigatedDamage": 36571
+      "unmitigatedDamage": 48807,
+      "tankUnmitigatedDamage": 36654
     },
     {
       "id": "bounds-of-sin-10",
@@ -834,18 +636,6 @@
       "note": "variants: 44123, 44124"
     },
     {
-      "id": "chains-of-condemnation-4",
-      "tSec": 521.3,
-      "name": "Chains of Condemnation",
-      "abilityId": 44100,
-      "kind": "raidwide",
-      "targets": "party",
-      "note": "Random: in 52% of clears, here or 3s later. Otherwise Blade of First Light and/or Ball of Fire (avoidable).",
-      "damageType": "magical",
-      "unmitigatedDamage": 62500,
-      "tankUnmitigatedDamage": 45800
-    },
-    {
       "id": "unholy-darkness-3",
       "tSec": 542.3,
       "name": "Unholy Darkness",
@@ -854,20 +644,8 @@
       "targets": "party",
       "note": "variants: 44175, 44176. Last boss cast seen; clears in the data end by about 9:17",
       "damageType": "magical",
-      "unmitigatedDamage": 95220,
-      "tankUnmitigatedDamage": 69323
-    },
-    {
-      "id": "bleeding-dot-5",
-      "tSec": 542.3,
-      "name": "Bleeding (DoT)",
-      "kind": "dot",
-      "targets": "party",
-      "note": "From Unholy Darkness. 4 ticks, 3s apart. Uses the mitigation active when it's applied. Healing between ticks isn't modelled.",
-      "damageType": "magical",
-      "unmitigatedDamage": 99318,
-      "tankUnmitigatedDamage": 73533,
-      "hits": 4
+      "unmitigatedDamage": 94223,
+      "tankUnmitigatedDamage": 69195
     }
   ]
 }

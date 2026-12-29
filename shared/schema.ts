@@ -45,10 +45,10 @@ export const TimelineEventSchema = z.object({
   targets: z.enum(EVENT_TARGETS),
   /**
    * Median per-target unmitigated damage (FFLogs `unmitigatedAmount`), per hit.
-   * Measured on non-tanks, or on tanks when the event only hits tanks.
+   * What a healer or caster takes (other roles: defaults.damageTaken), or what the tank takes when only tanks are hit.
    */
   unmitigatedDamage: z.optional(z.int().check(z.nonnegative())),
-  /** Same, measured on tanks, for events that hit both. Tanks take less (Tank Mastery, armor) or are hit harder. */
+  /** Same, measured on tanks, for events that hit both. Used instead of the tank multiplier. */
   tankUnmitigatedDamage: z.optional(z.int().check(z.nonnegative())),
   /** Fixed damage (some DoTs): mitigation doesn't reduce it. Shields and invulns still work. */
   ignoresMitigation: z.optional(z.literal(true)),
@@ -67,6 +67,10 @@ const RoleHpSchema = z.object({
   caster: z.optional(z.int().check(z.positive())),
 });
 
+const multiplier = z.optional(z.number().check(z.positive()));
+/** Role -> damage taken from the same hit, relative to healers and casters (1). A missing role takes 1. */
+const RoleDamageSchema = z.object({ tank: multiplier, melee: multiplier, ranged: multiplier });
+
 /**
  * Per-fight gear assumptions (e.g. an ultimate's item-level sync). Each value
  * falls back to the global defaults in shared/jobs.ts.
@@ -75,6 +79,8 @@ export const TimelineDefaultsSchema = z.object({
   /** Where the numbers came from (BiS set, sync), for maintainers. */
   source: z.optional(z.string()),
   maxHp: z.optional(RoleHpSchema),
+  /** Armor and role traits, per damage type; measured by `bun run analyze`. */
+  damageTaken: z.optional(z.object({ physical: z.optional(RoleDamageSchema), magical: z.optional(RoleDamageSchema) })),
   /** HP per point of shield potency cast by a healer (or any non-tank). */
   shieldPotencyToHp: z.optional(z.number().check(z.positive())),
   /** HP per point of shield potency cast by a tank (Bloodwhetting, Guardian…). */
@@ -97,6 +103,8 @@ export const TimelineSchema = z
     /** Players in the fight; omitted = 8. */
     partySize: z.optional(z.union([z.literal(LIGHT_PARTY_SIZE), z.literal(PARTY_SIZE)])),
     durationSec: z.number().check(z.positive()),
+    /** More events are in manual/<id>.json (ManualEventsSchema); merged in when the fight loads. */
+    manualEvents: z.optional(z.literal(true)),
     source: z.optional(
       z.object({
         logs: z.int().check(z.nonnegative()),
@@ -133,6 +141,15 @@ export const TimelineSchema = z
     });
     }),
   );
+
+/** data/timelines/manual/<id>.json: hand-made events, kept apart so re-importing never drops them. */
+export const ManualEventsSchema = z.object({
+  id: slug,
+  /** Set when these events run past the main timeline's end (e.g. an enrage few clears reach). */
+  durationSec: z.optional(z.number().check(z.positive())),
+  notes: z.optional(z.array(z.string())),
+  events: z.array(TimelineEventSchema),
+});
 
 export const TimelineIndexSchema = z.object({
   categories: z.array(

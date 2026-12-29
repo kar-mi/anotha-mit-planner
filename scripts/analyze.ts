@@ -115,6 +115,8 @@ async function main(args: ReturnType<typeof readArgs>) {
     "p25-p75": `${r.unmitigated.p25}-${r.unmitigated.p75}`,
     suggested: `${r.suggested.kind}/${r.suggested.targets}${r.suggested.confidence === "low" ? " ?" : ""}`,
   })));
+  console.log("Damage taken by role (healer and caster = 1)");
+  console.table(damage.damageTaken);
   console.log("Max HP");
   console.table({ ...damage.roleHp, ...damage.jobHp });
 

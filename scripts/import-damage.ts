@@ -39,6 +39,10 @@ if (!current.success) {
 }
 
 const damage = (await Bun.file(input).json()) as DamageOutput;
+if (!damage.damageTaken) {
+  console.error(`${input} has no role multipliers (damageTaken); make it again with \`bun run analyze --force\``);
+  process.exit(1);
+}
 const { timeline, report } = applyDamage(current.data, damage, {
   overwrite: values.overwrite,
   minPresence: Number(values["min-presence"]),
@@ -69,9 +73,13 @@ for (const { id, row, lowConfidence } of report.filled) {
   );
 }
 console.log(`Set to info (no damage measured): ${report.toInfo.length}${report.toInfo.length ? `\n  ${report.toInfo.join(", ")}` : ""}`);
+console.log(`Damage taken by role (healer and caster = 1): ${JSON.stringify(damage.damageTaken)}`);
+if (report.skippedHandEdited.length && JSON.stringify(current.data.defaults?.damageTaken) !== JSON.stringify(damage.damageTaken)) {
+  console.warn("  ! the role multipliers changed, but the kept events below still use damage measured with the old ones");
+}
 if (report.skippedHandEdited.length) console.log(`Kept hand-edited (use --overwrite to replace): ${report.skippedHandEdited.join(", ")}`);
 for (const r of report.unmatchedRows) {
-  console.warn(`  ! unmatched damage: ${r.abilityName} (${r.abilityGameID}) @${r.tRel}s, ${r.logsPresent}/${damage.logs} logs, median ${fmt(r.unmitigated.median)} -- add an event by hand?`);
+  console.warn(`  ! unmatched damage: ${r.abilityName} (${r.abilityGameID}) @${r.tRel}s, ${r.logsPresent}/${damage.logs} logs, median ${fmt(r.unmitigated.median)} -- if manual/${values.id}.json doesn't cover it, add it there?`);
 }
 if (placeholders) console.warn(`  ! ${placeholders} events still have placeholder damage`);
 

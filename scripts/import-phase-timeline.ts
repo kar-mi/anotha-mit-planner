@@ -54,6 +54,7 @@ let previous: TimelineEvent[] = [];
 let previousNotes: string[] | undefined;
 let previousDefaults: Timeline["defaults"];
 let previousPhases: Timeline["phases"];
+let previousManual: Timeline["manualEvents"];
 const existing = Bun.file(outPath);
 if (await existing.exists()) {
   const parsed = TimelineSchema.safeParse(await existing.json());
@@ -62,6 +63,7 @@ if (await existing.exists()) {
     previousNotes = parsed.data.notes;
     previousDefaults = parsed.data.defaults;
     previousPhases = parsed.data.phases;
+    previousManual = parsed.data.manualEvents;
   }
   else console.warn(`warning: existing ${relative(process.cwd(), outPath)} is invalid; annotations not preserved`);
 }
@@ -83,6 +85,7 @@ const timeline = convertPhaseTimeline(
 if (previousNotes) timeline.notes = previousNotes;
 if (previousDefaults) timeline.defaults = previousDefaults;
 if (previousPhases) timeline.phases = previousPhases;
+if (previousManual) timeline.manualEvents = previousManual;
 const placeholders = timeline.events.filter((e) => e.placeholder).length;
 if (placeholders > 0 && !timeline.notes?.some((n) => n.startsWith("TODO: damage"))) {
   timeline.notes = [
@@ -113,7 +116,7 @@ else cat.timelines.push({ id, name });
 await Bun.write(indexPath, `${JSON.stringify(index, null, 2)}\n`);
 
 const lost = previous.filter((p) => !timeline.events.some((e) => e.id === p.id));
-if (lost.length) console.warn(`warning: ${lost.length} previous events aren't in the cast data and were dropped (add hand-made ones again): ${lost.map((e) => e.id).join(", ")}`);
+if (lost.length) console.warn(`warning: ${lost.length} previous events aren't in the cast data and were dropped (keep hand-made events in data/timelines/manual/${id}.json): ${lost.map((e) => e.id).join(", ")}`);
 
 const kept = timeline.events.filter((e) => previous.some((p) => p.id === e.id && p.kind !== "info" && !p.placeholder)).length;
 console.log(

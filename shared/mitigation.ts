@@ -5,13 +5,15 @@
  *   effectiveMaxHp = maxHp × Π(1 + maxhp buffs)
  *   mitMult        = Π(1 − pct) over active mits matching the damage type
  *                    ("all" always matches; darkness/un-typed only match "all")
+ *   unmitigated    = the event's damage for this member's role (see unmitigatedFor)
  *   afterMit       = unmitigated × hits × mitMult
  *   taken          = max(0, afterMit − remaining shields)   (0 under an invuln)
  *   survives       = taken < effectiveMaxHp
  *
- * Tanks: FFLogs' unmitigatedAmount already has Tank Mastery and armor taken off,
- * so neither is applied again. Events that hit tanks and others carry a separate
- * tank value (tankUnmitigatedDamage).
+ * Roles: FFLogs' unmitigatedAmount already has Tank Mastery and armor taken off,
+ * so neither is applied again. Events store what a healer or caster takes; the
+ * timeline's defaults.damageTaken scales it for the other roles, and events can
+ * carry a separate tank value (tankUnmitigatedDamage).
  *
  * Stacking: effects in one stack group (Effect.stackGroup, else the effect
  * itself) don't stack on a target. Mits and max-HP buffs keep the strongest;
@@ -24,9 +26,12 @@
  * also depletes every member's shields: a pessimistic simplification.
  */
 import { JOB_ROLE, resolveGear, type GearValues, type SkillCatalog } from "./jobs.ts";
-import type { DamageType, Effect, PartyMember, Placement, Plan, Skill, Timeline, TimelineDefaults, TimelineEvent } from "./types.ts";
+import type { DamageType, Effect, PartyMember, Placement, Plan, Role, Skill, Timeline, TimelineDefaults, TimelineEvent } from "./types.ts";
 
 // ---------------------------------------------------------------- targeting
+
+/** Events with these targets hit only tanks, so their unmitigatedDamage is the tank's. */
+export const TANK_TARGETS: ReadonlySet<TimelineEvent["targets"]> = new Set(["mt", "ot", "tanks"]);
 
 /** Max HP of a member: their own value, else the role default (timeline > global). */
 export function maxHpOf(member: PartyMember, gear: GearValues = resolveGear()): number {
@@ -239,11 +244,24 @@ function shieldSize(a: ActiveEffect, plan: Plan, gear: GearValues, targetEffMaxH
   return (e.hpPct ?? 0) * base;
 }
 
+/** One hit's damage on a role, before mitigation. */
+export function unmitigatedFor(event: TimelineEvent, role: Role, defaults?: TimelineDefaults): number {
+  const base = event.unmitigatedDamage ?? 0;
+  if (role === "tank") {
+    if (event.tankUnmitigatedDamage !== undefined) return event.tankUnmitigatedDamage;
+    if (TANK_TARGETS.has(event.targets)) return base; // already the tank's value
+  }
+  // Fixed damage ignores armor too; darkness has no measured multipliers.
+  if (event.ignoresMitigation || role === "healer" || role === "caster") return base;
+  if (event.damageType !== "physical" && event.damageType !== "magical") return base;
+  return Math.round(base * (defaults?.damageTaken?.[event.damageType]?.[role] ?? 1));
+}
+
 /**
  * Compute one event's damage on every targeted member. Pass a shared
  * `shieldState` (as computeTimeline does) to carry shield depletion between
  * events; omit it to evaluate the event in isolation. `defaults` are the
- * timeline's gear defaults (max HP, potency conversion).
+ * timeline's gear defaults (max HP, damage taken per role, potency conversion).
  */
 export function computeHit(
   event: TimelineEvent,
@@ -279,8 +297,7 @@ export function computeHit(
 
     const invuln = active.some((a) => a.effect.kind === "invuln");
     const hits = event.hits ?? 1;
-    const perHit = (JOB_ROLE[member.job] === "tank" ? event.tankUnmitigatedDamage : undefined) ?? event.unmitigatedDamage!;
-    const unmitigated = perHit * hits;
+    const unmitigated = unmitigatedFor(event, JOB_ROLE[member.job], defaults) * hits;
     const afterMit = Math.round(unmitigated * mitMult);
 
     // Shields soak in placement order (earliest cast first), one hit at a time.

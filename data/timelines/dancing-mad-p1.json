@@ -21,10 +21,17 @@
       "caster": 205000
     },
     "shieldPotencyToHp": 80,
-    "tankPotencyToHp": 50
+    "tankPotencyToHp": 50,
+    "damageTaken": {
+      "magical": {
+        "tank": 0.654,
+        "melee": 1.079,
+        "ranged": 1.089
+      }
+    }
   },
   "notes": [
-    "Damage: median FFLogs unmitigatedAmount per hit over 100 top clears (Dancing Mad P1, 2026-12-28)."
+    "Damage: median FFLogs unmitigatedAmount per hit over 100 top clears (Dancing Mad P1, 2026-12-29)."
   ],
   "events": [
     {
@@ -97,7 +104,7 @@
       "targets": "party",
       "note": "variants: 47779, 47778",
       "damageType": "magical",
-      "unmitigatedDamage": 203674,
+      "unmitigatedDamage": 195940,
       "tankUnmitigatedDamage": 126499
     },
     {
@@ -108,7 +115,7 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 301986,
+      "unmitigatedDamage": 291195,
       "tankUnmitigatedDamage": 191086
     },
     {
@@ -127,7 +134,7 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 305469,
+      "unmitigatedDamage": 294109,
       "tankUnmitigatedDamage": 190870
     },
     {
@@ -138,7 +145,7 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 162334,
+      "unmitigatedDamage": 155939,
       "tankUnmitigatedDamage": 102064
     },
     {
@@ -175,7 +182,7 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 283535,
+      "unmitigatedDamage": 272638,
       "tankUnmitigatedDamage": 178498
     },
     {
@@ -222,7 +229,7 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 51219,
+      "unmitigatedDamage": 49367,
       "tankUnmitigatedDamage": 32076,
       "hits": 4
     },
@@ -234,7 +241,7 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 20378,
+      "unmitigatedDamage": 19549,
       "tankUnmitigatedDamage": 12741
     },
     {
@@ -281,7 +288,7 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 51365,
+      "unmitigatedDamage": 49360,
       "tankUnmitigatedDamage": 32370,
       "hits": 4
     },
@@ -293,7 +300,7 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 20292,
+      "unmitigatedDamage": 19627,
       "tankUnmitigatedDamage": 12782
     },
     {
@@ -312,7 +319,7 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 162852,
+      "unmitigatedDamage": 157110,
       "tankUnmitigatedDamage": 101987
     },
     {
@@ -323,7 +330,7 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 59932,
+      "unmitigatedDamage": 57649,
       "tankUnmitigatedDamage": 37517,
       "hits": 4
     },
@@ -335,7 +342,7 @@
       "kind": "raidwide",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 281505,
+      "unmitigatedDamage": 271545,
       "tankUnmitigatedDamage": 179537
     },
     {
@@ -389,7 +396,7 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 162296,
+      "unmitigatedDamage": 156457,
       "tankUnmitigatedDamage": 102526
     },
     {
@@ -408,7 +415,7 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 202540,
+      "unmitigatedDamage": 194692,
       "tankUnmitigatedDamage": 128572
     },
     {
@@ -419,7 +426,7 @@
       "kind": "stack",
       "targets": "party",
       "damageType": "magical",
-      "unmitigatedDamage": 202160,
+      "unmitigatedDamage": 195559,
       "tankUnmitigatedDamage": 127993
     },
     {
@@ -472,7 +479,7 @@
       "targets": "party",
       "note": "variants: 47778, 47779",
       "damageType": "magical",
-      "unmitigatedDamage": 201874,
+      "unmitigatedDamage": 194117,
       "tankUnmitigatedDamage": 127473
     }
   ]

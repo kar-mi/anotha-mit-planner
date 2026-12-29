@@ -121,9 +121,33 @@ describe("summarizeDamage", () => {
     expect(joined.map((r) => [r.tRel, r.hitsPerTarget, r.unmitigated.median])).toEqual([[20, 3, 110], [60, 1, 130]]);
   });
 
-  test("splits tank and non-tank medians", () => {
+  test("splits tank and other medians", () => {
     const { rows } = analyze(PARTY.map((id) => hit(20, 30, id, id <= 2 ? 70 : 100)));
-    expect(rows.find((r) => r.abilityGameID === 30)).toMatchObject({ tankMedian: 70, tankN: 2, nonTankMedian: 100, nonTankN: 6 });
+    expect(rows.find((r) => r.abilityGameID === 30)).toMatchObject({ tankMedian: 70, tankN: 2, baseMedian: 100, baseN: 6 });
+  });
+
+  describe("role multipliers", () => {
+    // Players 1-2 are tanks, 3-4 healers, 5-6 melee, 7 ranged, 8 caster.
+    const amount = (id: number) => (id <= 2 ? 70 : id === 5 || id === 6 ? 105 : id === 7 ? 110 : 100);
+    const magical = [10, 30, 60].map((gameID) => ({ gameID, name: "", type: 1024 }));
+    const raids = (ids: number[]) => Array.from({ length: 10 }, (_, i) =>
+      ids.flatMap((id, k) => PARTY.map((p) => hit(20 + i * 10 + k * 3, id, p, amount(p))))).flat();
+    const run = (events: RawEvent[]) => summarizeDamage([log("a", events)], names, magical);
+
+    test("are measured on party-wide hits, and other hits are converted to the healer/caster amount", () => {
+      const { damageTaken, rows } = run([...raids([10, 30, 60]), hit(150, 10, 5, 210)]);
+      expect(damageTaken).toEqual({ magical: { tank: 0.7, melee: 1.05, ranged: 1.1 } });
+      expect(rows.find((r) => r.tRel === 20)).toMatchObject({ baseMedian: 100, baseN: 6, tankMedian: 70 });
+      expect(rows.at(-1)).toMatchObject({ unmitigated: { median: 210 }, baseMedian: 200 }); // only a melee was hit
+    });
+
+    test("need three abilities for a tank multiplier", () => {
+      expect(run(raids([10, 30])).damageTaken).toEqual({ magical: { melee: 1.05, ranged: 1.1 } });
+    });
+
+    test("ignore hits that miss part of the party", () => {
+      expect(run(raids([10, 30, 60]).filter((e) => e.targetID !== 3)).damageTaken).toEqual({});
+    });
   });
 
   test("ignores DoT ticks that share a moment with another DoT", () => {

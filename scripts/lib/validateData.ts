@@ -1,7 +1,8 @@
 import { readdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 import type * as z from "zod/mini";
-import { TimelineIndexSchema, TimelineSchema } from "../../shared/schema.ts";
+import { mergeManualEvents } from "../../shared/manualEvents.ts";
+import { ManualEventsSchema, TimelineIndexSchema, TimelineSchema } from "../../shared/schema.ts";
 
 function formatIssues(file: string, error: z.core.$ZodError): string[] {
   return error.issues.map((i) => `${file}: ${i.path.join(".") || "(root)"}: ${i.message}`);
@@ -44,6 +45,7 @@ export async function validateTimelinesDir(dir: string): Promise<ValidationResul
   }
 
   const files = (await readdir(dir)).filter((f) => f.endsWith(".json") && f !== "index.json");
+  const manualFiles = new Set((await readdir(join(dir, "manual")).catch(() => [])).filter((f) => f.endsWith(".json")));
   const found = new Set<string>();
 
   for (const file of files) {
@@ -59,6 +61,19 @@ export async function validateTimelinesDir(dir: string): Promise<ValidationResul
     }
     const tl = parsed.data;
     found.add(tl.id);
+    if (tl.manualEvents) {
+      const manualRaw = await readJson(join(dir, "manual", file));
+      const manual = manualRaw.ok ? ManualEventsSchema.safeParse(manualRaw.value) : undefined;
+      if (!manualRaw.ok) errors.push(`manual/${manualRaw.error}`);
+      else if (!manual!.success) errors.push(...formatIssues(`manual/${file}`, manual!.error));
+      else {
+        if (manual!.data.id !== tl.id) errors.push(`manual/${file}: id "${manual!.data.id}" does not match filename`);
+        // Catches ids used in both files and events past the end.
+        const merged = TimelineSchema.safeParse(mergeManualEvents(tl, manual!.data));
+        if (!merged.success) errors.push(...formatIssues(`${file} + manual/${file}`, merged.error));
+      }
+      manualFiles.delete(file);
+    }
     const placeholders = tl.events.filter((e) => e.placeholder).length;
     if (placeholders > 0) warnings.push(`${file}: ${placeholders}/${tl.events.length} events have placeholder damage`);
     if (`${tl.id}.json` !== file) errors.push(`${file}: id "${tl.id}" does not match filename`);
@@ -67,6 +82,7 @@ export async function validateTimelinesDir(dir: string): Promise<ValidationResul
     else if (cat !== tl.category) errors.push(`${file}: category "${tl.category}" but index.json lists it under "${cat}"`);
   }
 
+  for (const file of manualFiles) errors.push(`manual/${file}: not used; ${file} needs "manualEvents": true`);
   for (const id of listed.keys()) {
     if (!found.has(id) && !files.includes(`${id}.json`)) errors.push(`index.json: "${id}" has no ${id}.json`);
   }
